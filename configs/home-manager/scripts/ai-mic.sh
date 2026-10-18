@@ -38,15 +38,46 @@ stop_rec() {
 
 start_rec() {
   stop_rec
+  check_mic
   rm -f "$WAV"
   pw-record --rate 16000 --channels 1 "$WAV" & echo $! > "$RECPID_F"
   set_state recording true
+}
+
+check_mic() {
+  if wpctl get-volume @DEFAULT_SOURCE@ 2>/dev/null | grep -qi muted; then
+    echo "ai-mic: mic is MUTED — unmuting" >&2
+    wpctl set-mute @DEFAULT_SOURCE@ 0
+  fi
+}
+
+has_audio() {
+  [ -f "$WAV" ] || return 1
+  python3 - "$WAV" <<'EOF'
+import struct, sys, wave
+try:
+    w = wave.open(sys.argv[1])
+    n, samp = w.getnframes(), w.getsampwidth()
+    raw = w.readframes(min(n, 16000 * 5))
+    w.close()
+    fmt = {1: "b", 2: "h", 4: "i"}.get(samp)
+    vals = struct.unpack("<" + fmt * (len(raw) // samp), raw) if fmt else (0,)
+    peak = max(abs(v) for v in vals) if vals else 0
+    full = float(2 ** (samp * 8 - 1))
+    sys.exit(0 if peak / full > 0.005 else 1)
+except Exception:
+    sys.exit(1)
+EOF
 }
 
 transcribe() {
   sleep 0.4
   local txt=""
   if [ -f "$WAV" ]; then
+    if ! has_audio; then
+      echo "ai-mic: silence captured (mic muted or no input) — skipping" >&2
+      return 0
+    fi
     txt=$(whisper-cli -m $MODEL -f $WAV -nt 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ *//;s/ *$//')
   fi
   if [[ "$txt" =~ ^\[[A-Z_\ ]+\]$ ]] || [ -z "$txt" ]; then

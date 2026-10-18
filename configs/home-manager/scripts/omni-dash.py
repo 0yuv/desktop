@@ -26,6 +26,19 @@ SERVICES = [
 ]
 
 
+def local_ts(iso):
+    try:
+        from datetime import datetime
+        return datetime.fromisoformat(iso).astimezone().strftime("%H:%M:%S")
+    except (ValueError, TypeError):
+        return (iso or "")[11:19]
+
+
+def local_now():
+    from datetime import datetime
+    return datetime.now().astimezone().strftime("%H:%M:%S %a %d %b")
+
+
 def run(*args, timeout=3):
     try:
         out = subprocess.run(args, capture_output=True, text=True,
@@ -139,6 +152,7 @@ def render(source_filter=""):
     mic = snap["mic"]
     notif = snap["notif"]
     rows = [
+        ("clock", local_now()),
         ("mic", f"{mic.get('mode', '?')} · rec={mic.get('recording')} · "
                 f"always_on={mic.get('always_on')}"),
         ("notifications", f"{notif.get('count', 0)} · "
@@ -160,7 +174,7 @@ def render(source_filter=""):
     ev_html = ""
     for e in recent:
         ev_html += (f'<div class="ev"><span class="ts">'
-                    f"{html.escape(e.get('ts', '')[11:19])}</span> "
+                    f"{html.escape(local_ts(e.get('ts', '')))}</span> "
                     f'<span class="src">[{html.escape(e.get("source", "?"))}'
                     f"/{html.escape(e.get('type', '?'))}]</span> "
                     f"{html.escape(e.get('summary', ''))}</div>")
