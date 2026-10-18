@@ -15,11 +15,13 @@ backup_dir() {
   local src="$1" dst="$CONFIGS_DIR/$2"
   if [ -d "$src" ]; then
     mkdir -p "$dst"
-    cp -r "$src/." "$dst/"
+    cp -r --remove-destination "$src/." "$dst/"
   fi
 }
 
 backup_dir "$HOME/.config/opencode" opencode
+# opencode skills/ are symlinks to ~/shared/skills/ (canonical, synced) — not real config.
+rm -rf "$CONFIGS_DIR/opencode/skills"
 backup_dir "$HOME/.config/btop" btop
 backup_dir "$HOME/.icons/pluscursor" pluscursor
 # NOTE: ~/.config/hypr, waybar, wofi are HM-generated read-only symlinks —
