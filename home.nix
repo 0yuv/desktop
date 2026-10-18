@@ -116,6 +116,9 @@
     "bin/omni" = { source = ./scripts/omni.py; executable = true; };
     "bin/omni-menu" = { source = ./scripts/omni-menu.sh; executable = true; };
     "bin/omni-status-preview" = { source = ./scripts/omni-status-preview.sh; executable = true; };
+
+    # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
+    "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
   };
 
   systemd.user.services."hostel-portal" = {
@@ -146,6 +149,24 @@
       ExecStart = "/home/yuv/bin/omni-watch";
       Restart = "on-failure";
       RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # iPad virtual display: creates the Sunshine headless output at login and
+  # re-applies workspace 5/SD to it (SD name is runtime-only, lost on reboot).
+  systemd.user.services."ipad-display" = {
+    Unit = {
+      Description = "iPad virtual display + SD workspace layout";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "/home/yuv/bin/ipad-display ensure";
+      RemainAfterExit = true;
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
