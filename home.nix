@@ -110,6 +110,12 @@
     "bin/notif-refresh-state" = { source = ./scripts/notif-refresh-state.sh; executable = true; };
     "bin/obsidian" = { source = ./scripts/obsidian.sh; executable = true; };
     "bin/opencode-v1-wrapper" = { source = ./scripts/opencode-v1-wrapper.sh; executable = true; };
+
+    # Omni observer: tiered watcher + CLI + wofi menu + waybar status.
+    "bin/omni-watch" = { source = ./scripts/omni-watch.py; executable = true; };
+    "bin/omni" = { source = ./scripts/omni.py; executable = true; };
+    "bin/omni-menu" = { source = ./scripts/omni-menu.sh; executable = true; };
+    "bin/omni-status-preview" = { source = ./scripts/omni-status-preview.sh; executable = true; };
   };
 
   systemd.user.services."hostel-portal" = {
@@ -126,6 +132,23 @@
     };
     Install = {
       WantedBy = [ "default.target" ];
+    };
+  };
+
+  systemd.user.services."omni-watch" = {
+    Unit = {
+      Description = "Omni observer: tiered system event logger";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/omni-watch";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 

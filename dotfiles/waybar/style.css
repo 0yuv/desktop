@@ -85,6 +85,10 @@ window#waybar {
   color: #999999;
 }
 
+#custom-omni {
+  color: #666666;
+}
+
 #battery.warning {
   color: #ffffff;
   border-bottom: 2px solid #ffffff;

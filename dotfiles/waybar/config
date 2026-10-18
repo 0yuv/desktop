@@ -5,7 +5,7 @@
   "spacing": 8,
    "modules-left":   ["custom/lock", "custom/apps", "custom/files", "custom/vault", "hyprland/workspaces"],
   "modules-center": ["custom/ai-mic"],
-  "modules-right": ["custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview", "network", "bluetooth", "battery", "pulseaudio", "backlight", "custom/power", "clock"],
+  "modules-right": ["custom/omni", "custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview", "network", "bluetooth", "battery", "pulseaudio", "backlight", "custom/power", "clock"],
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
@@ -74,6 +74,13 @@
     "interval": 5,
     "signal": 8,
     "on-click": "/home/yuv/bin/notif-menu",
+    "tooltip": true
+  },
+  "custom/omni": {
+    "exec": "/home/yuv/bin/omni-status-preview",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "/home/yuv/bin/omni-menu",
     "tooltip": true
   },
   "custom/music": {
