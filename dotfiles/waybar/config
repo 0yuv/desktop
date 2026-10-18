@@ -42,7 +42,7 @@
     "format-charging": "bat {capacity}% +",
     "format-plugged": "bat {capacity}% +",
     "format-full": "bat {capacity}%",
-    "tooltip-format": "Battery: {capacity}%",
+    "tooltip-format": "Battery: {capacity}% ({timeTo})",
     "states": { "warning": 30, "critical": 15 }
   },
   "pulseaudio": {

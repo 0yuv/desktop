@@ -84,3 +84,14 @@ window#waybar {
 #custom-music.paused {
   color: #999999;
 }
+
+#battery.warning {
+  color: #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+#battery.critical {
+  color: #ffffff;
+  background: #5a1a1a;
+  border-bottom: 2px solid #ffffff;
+}

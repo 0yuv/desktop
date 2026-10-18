@@ -194,36 +194,55 @@ class Listener(dbus.service.Object):
 
 
 def battery_loop(listener):
-    warned = False
+    warned_levels = set()
     while True:
         cap = None
-        for p in ("/sys/class/power_supply/BAT0/capacity",
-                  "/sys/class/power_supply/BAT1/capacity"):
+        status = ""
+        for b in ("BAT0", "BAT1"):
             try:
-                with open(p) as f:
+                with open(f"/sys/class/power_supply/{b}/capacity") as f:
                     cap = int(f.read().strip())
+                try:
+                    with open(f"/sys/class/power_supply/{b}/status") as f:
+                        status = f.read().strip()
+                except (OSError, ValueError):
+                    pass
                 break
             except (OSError, ValueError):
                 continue
-        if cap is not None:
-            if cap <= 20 and not warned:
-                warned = True
-                with lock:
-                    global next_id
-                    nid = next_id
-                    next_id += 1
-                    n = {"id": nid, "app": "battery",
-                         "summary": f"battery {cap}%",
-                         "body": "battery low - plug in", "actions": [],
-                         "ts": datetime.now(timezone.utc).isoformat()}
-                    active.append(n)
-                    save_active()
-                log_event("notified", n)
-                play_sound()
-                write_state()
-                print(f"battery warning at {cap}% (id {nid})", flush=True)
-            elif cap > 25:
-                warned = False
+        if cap is not None and status != "Charging":
+            for level in (30, 20, 10, 5):
+                if cap <= level and level not in warned_levels:
+                    warned_levels.add(level)
+                    if level <= 10:
+                        urgency = "CRITICAL"
+                        body = "plug in NOW or shutdown is imminent"
+                    elif level <= 20:
+                        urgency = "low"
+                        body = "battery low - plug in"
+                    else:
+                        urgency = "notice"
+                        body = "on battery - consider plugging in"
+                    with lock:
+                        global next_id
+                        nid = next_id
+                        next_id += 1
+                        n = {"id": nid, "app": "battery",
+                             "summary": f"battery {cap}% ({urgency})",
+                             "body": body, "actions": [],
+                             "ts": datetime.now(timezone.utc).isoformat()}
+                        active.append(n)
+                        while len(active) > MAX_ACTIVE:
+                            active.pop(0)
+                        save_active()
+                    log_event("notified", n)
+                    play_sound()
+                    write_state()
+                    print(f"battery warning at {cap}% (id {nid})", flush=True)
+            if cap > 35:
+                warned_levels.clear()
+        elif status == "Charging" and cap is not None and cap > 35:
+            warned_levels.clear()
         time.sleep(30)
 
 
