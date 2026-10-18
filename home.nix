@@ -116,6 +116,8 @@
     "bin/omni" = { source = ./scripts/omni.py; executable = true; };
     "bin/omni-menu" = { source = ./scripts/omni-menu.sh; executable = true; };
     "bin/omni-status-preview" = { source = ./scripts/omni-status-preview.sh; executable = true; };
+    "bin/omni-dash" = { source = ./scripts/omni-dash.py; executable = true; };
+    "bin/omni-dash-open" = { source = ./scripts/omni-dash-open.sh; executable = true; };
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
@@ -148,6 +150,23 @@
       Type = "simple";
       ExecStart = "/home/yuv/bin/omni-watch";
       Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."omni-dash" = {
+    Unit = {
+      Description = "Omni status dashboard (localhost:8899)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/omni-dash";
+      Restart = "always";
       RestartSec = 5;
     };
     Install = {
