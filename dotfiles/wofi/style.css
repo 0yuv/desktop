@@ -1,0 +1,46 @@
+/* wofi style — monochrome gray, crisp/snappy to match the system language */
+window {
+    margin: 0px;
+    border: 1px solid #333333;
+    border-radius: 0;
+    background-color: #1a1a1a;
+    animation: wofiIn 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes wofiIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+#input {
+    margin: 6px;
+    border: none;
+    background-color: #2a2a2a;
+    color: #cccccc;
+    border-radius: 0;
+    padding: 6px 10px;
+}
+
+#inner-box {
+    background-color: #1a1a1a;
+    padding: 4px;
+}
+
+#outer-box {
+    background-color: #1a1a1a;
+    padding: 2px;
+}
+
+#text {
+    color: #cccccc;
+    padding: 2px 6px;
+}
+
+#entry:selected {
+    background-color: #333333;
+    border-radius: 0;
+}
+
+#text:selected {
+    color: #ffffff;
+}

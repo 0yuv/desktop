@@ -1,0 +1,86 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: monospace;
+  font-size: 12px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #1a1a1a;
+  color: #cccccc;
+  transition: background 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#workspaces {
+  margin: 0 4px;
+}
+
+#network {
+  border-left: 1px solid #333333;
+}
+
+#workspaces button {
+  color: #666666;
+  padding: 0 6px;
+}
+
+#workspaces button.active {
+  color: #cccccc;
+  border-bottom: 2px solid #cccccc;
+}
+
+  #clock, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-notif-preview, #custom-ai-mic, #custom-music, #custom-idle, #custom-nightlight, #custom-power {
+  padding: 0 8px;
+}
+
+  #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-music, #custom-idle, #custom-nightlight, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-notif-preview, #custom-ai-mic, #custom-power {
+  border-right: 1px solid #333333;
+}
+
+  #network:hover, #bluetooth:hover, #battery:hover, #pulseaudio:hover, #backlight:hover, #clock:hover, #custom-lock:hover, #custom-apps:hover, #custom-files:hover, #custom-vault:hover, #custom-notif-preview:hover, #custom-ai-mic:hover, #custom-music:hover, #custom-idle:hover, #custom-nightlight:hover, #custom-power:hover {
+  color: #ffffff;
+  border-bottom: 2px solid #cccccc;
+}
+
+#custom-notif-preview.empty {
+  color: #666666;
+}
+
+#custom-notif-preview.has-notifs {
+  color: #cccccc;
+}
+
+#custom-notif-preview.dnd {
+  color: #666666;
+}
+
+#custom-ai-mic.idle {
+  color: #666666;
+}
+
+#custom-ai-mic.recording {
+  color: #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+#custom-ai-mic.always-on {
+  border-bottom: 2px solid #666666;
+}
+
+#custom-ai-mic.disabled {
+  color: #444444;
+}
+
+#custom-music.empty, #custom-idle.off, #custom-nightlight.off {
+  color: #666666;
+}
+
+#custom-music.playing, #custom-idle.on, #custom-nightlight.on {
+  color: #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+#custom-music.paused {
+  color: #999999;
+}
