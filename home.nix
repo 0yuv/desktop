@@ -152,6 +152,40 @@
     };
   };
 
+  systemd.user.services."waybar-top" = {
+    Unit = {
+      Description = "Waybar top bar";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/run/current-system/sw/bin/waybar";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."waybar-bottom" = {
+    Unit = {
+      Description = "Waybar bottom bar (omni/music/idle/night/notif/mic)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/run/current-system/sw/bin/waybar -c %h/.config/waybar/config-bottom";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
   # shell provided by Home Manager. If you don't want to manage your shell
