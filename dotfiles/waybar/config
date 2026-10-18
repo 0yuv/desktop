@@ -4,8 +4,8 @@
   "height": 28,
   "spacing": 8,
    "modules-left":   ["custom/lock", "custom/apps", "custom/files", "custom/vault", "hyprland/workspaces"],
-  "modules-center": ["custom/ai-mic"],
-  "modules-right": ["custom/omni", "custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview", "network", "bluetooth", "battery", "pulseaudio", "backlight", "custom/power", "clock"],
+  "modules-center": [],
+  "modules-right": ["network", "bluetooth", "battery", "pulseaudio", "backlight", "custom/power", "clock"],
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
@@ -58,53 +58,6 @@
     "on-scroll-up": "bright +5%",
     "on-scroll-down": "bright 5%-",
     "tooltip": false
-  },
-  "custom/ai-mic": {
-    "exec": "/home/yuv/bin/ai-mic-preview",
-    "return-type": "json",
-    "interval": 5,
-    "signal": 9,
-    "on-click": "/home/yuv/bin/ai-mic toggle",
-    "on-click-right": "/home/yuv/bin/ai-mic-menu",
-    "tooltip": true
-  },
-  "custom/notif-preview": {
-    "exec": "/home/yuv/bin/notif-preview",
-    "return-type": "json",
-    "interval": 5,
-    "signal": 8,
-    "on-click": "/home/yuv/bin/notif-menu",
-    "tooltip": true
-  },
-  "custom/omni": {
-    "exec": "/home/yuv/bin/omni-status-preview",
-    "return-type": "json",
-    "interval": 10,
-    "on-click": "/home/yuv/bin/omni-menu",
-    "tooltip": true
-  },
-  "custom/music": {
-    "exec": "/home/yuv/bin/music-preview",
-    "return-type": "json",
-    "interval": 5,
-    "on-click": "playerctl play-pause",
-    "on-scroll-up": "playerctl next",
-    "on-scroll-down": "playerctl previous",
-    "tooltip": true
-  },
-  "custom/idle": {
-    "exec": "/home/yuv/bin/state-preview idle",
-    "return-type": "json",
-    "interval": 10,
-    "on-click": "/home/yuv/bin/idle-toggle toggle",
-    "tooltip": true
-  },
-  "custom/nightlight": {
-    "exec": "/home/yuv/bin/state-preview nightlight",
-    "return-type": "json",
-    "interval": 30,
-    "on-click": "/home/yuv/bin/nightlight",
-    "tooltip": true
   },
   "custom/power": {
     "format": "power",

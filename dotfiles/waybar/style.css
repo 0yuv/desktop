@@ -30,15 +30,15 @@ window#waybar {
   border-bottom: 2px solid #cccccc;
 }
 
-  #clock, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-notif-preview, #custom-ai-mic, #custom-music, #custom-idle, #custom-nightlight, #custom-power {
+  #clock, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-notif-preview, #custom-ai-mic, #custom-music, #custom-idle, #custom-nightlight, #custom-power, #custom-omni {
   padding: 0 8px;
 }
 
-  #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-music, #custom-idle, #custom-nightlight, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-notif-preview, #custom-ai-mic, #custom-power {
+  #custom-lock, #custom-apps, #custom-files, #custom-vault, #custom-music, #custom-idle, #custom-nightlight, #network, #bluetooth, #battery, #pulseaudio, #backlight, #custom-notif-preview, #custom-ai-mic, #custom-power, #custom-omni {
   border-right: 1px solid #333333;
 }
 
-  #network:hover, #bluetooth:hover, #battery:hover, #pulseaudio:hover, #backlight:hover, #clock:hover, #custom-lock:hover, #custom-apps:hover, #custom-files:hover, #custom-vault:hover, #custom-notif-preview:hover, #custom-ai-mic:hover, #custom-music:hover, #custom-idle:hover, #custom-nightlight:hover, #custom-power:hover {
+  #network:hover, #bluetooth:hover, #battery:hover, #pulseaudio:hover, #backlight:hover, #clock:hover, #custom-lock:hover, #custom-apps:hover, #custom-files:hover, #custom-vault:hover, #custom-notif-preview:hover, #custom-ai-mic:hover, #custom-music:hover, #custom-idle:hover, #custom-nightlight:hover, #custom-power:hover, #custom-omni:hover {
   color: #ffffff;
   border-bottom: 2px solid #cccccc;
 }

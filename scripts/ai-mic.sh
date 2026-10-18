@@ -8,7 +8,7 @@ STATE=$HOME/.cache/ai-mic-state.json
 WAV=$HOME/.cache/ai-mic.wav
 RECPID_F=$HOME/.cache/ai-mic-rec.pid
 MODEL=$HOME/.local/share/ai-mic/models/ggml-base.en.bin
-LOG=$HOME/syncthing/logs/ai-mic.jsonl
+LOG=$HOME/.local/share/omni/ai-mic.jsonl
 
 init_state() {
   [ -f "$STATE" ] || echo '{"mode":"stt","recording":false,"always_on":false}' > "$STATE"
@@ -62,7 +62,7 @@ route() {
   log_event transcript "$txt"
   case "$mode" in
     stt) printf '%s' "$txt" | /home/yuv/.nix-profile/bin/wtype - ;;
-    agent) echo "ai-mic [agent stub]: $txt" >&2; printf '%s' "$txt" | /home/yuv/.nix-profile/bin/wtype - ;;
+    agent) ans="$(/home/yuv/bin/omni ask "$txt")"; echo "ai-mic [agent]: $txt -> $ans" >&2; printf '%s' "$ans" | /home/yuv/bin/say ;;
     computer-use) echo "ai-mic [computer-use stub]: $txt" >&2 ;;
   esac
 }
