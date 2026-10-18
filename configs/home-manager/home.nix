@@ -1,0 +1,269 @@
+{ config, pkgs, ... }:
+
+{
+  # Home Manager needs a bit of information about you and the paths it should
+  # manage.
+  home.username = "yuv";
+  home.homeDirectory = "/home/yuv";
+
+  # This value determines the Home Manager release that your configuration is
+  # compatible with. This helps avoid breakage when a new Home Manager release
+  # introduces backwards incompatible changes.
+  #
+  # You should not change this value, even if you update Home Manager. If you do
+  # want to update the value, then make sure to first check the Home Manager
+  # release notes.
+  home.stateVersion = "25.11"; # Please read the comment before changing.
+
+  # The home.packages option allows you to install Nix packages into your
+  # environment.
+  home.packages = [
+    # wayland-native text injection at cursor (STT output)
+    pkgs.wtype
+
+    # local speech-to-text for ai-mic button
+    pkgs.whisper-cpp
+
+    # Omarchy-port utilities (capture, OSD deps, idle/nightlight)
+    pkgs.slurp
+    pkgs.hyprpicker
+    pkgs.jq
+    pkgs.libnotify
+    pkgs.wl-clipboard
+    pkgs.hyprsunset
+    pkgs.hypridle
+    pkgs.hyprpaper
+    pkgs.gh
+
+    # # Adds the 'hello' command to your environment. It prints a friendly
+    # # "Hello, world!" when run.
+    # pkgs.hello
+
+    # # It is sometimes useful to fine-tune packages, for example, by applying
+    # # overrides. You can do that directly here, just don't forget the
+    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
+    # # fonts?
+    # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
+
+    # # You can also create simple shell scripts directly inside your
+    # # configuration. For example, this adds a command 'my-hello' to your
+    # # environment:
+    # (pkgs.writeShellScriptBin "my-hello" ''
+    #   echo "Hello, ${config.home.username}!"
+    # '')
+  ];
+
+  # Home Manager is pretty good at managing dotfiles. The primary way to manage
+  # plain files is through 'home.file'.
+  home.file = {
+    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
+    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
+    # # symlink to the Nix store copy.
+    # ".screenrc".source = dotfiles/screenrc;
+
+    # # You can also set the file content immediately.
+    # ".gradle/gradle.properties".text = ''
+    #   org.gradle.console=verbose
+    #   org.gradle.daemon.idletimeout=3600000
+    # '';
+
+    # Cat-A pure-static configs managed by Home Manager (read-only symlinks into the
+    # Nix store). yazi has no ~/.config/yazi, so it is not migrated. btop/git/opencode
+    # are left as real files (os_backup covers them) because those apps write their
+    # own config dirs at runtime.
+    ".config/waybar".source = ./dotfiles/waybar;
+    ".config/hypr".source = ./dotfiles/hypr;
+    ".config/wofi".source = ./dotfiles/wofi;
+    ".config/foot".source = ./dotfiles/foot;
+
+    # Omarchy-port scripts (executable, land in ~/bin via sessionPath).
+    # Sources live in ./scripts/ so `os_backup/backup.sh` picks them up
+    # with the rest of the home-manager source.
+    "bin/shot-region" = { source = ./scripts/shot-region.sh; executable = true; };
+    "bin/shot" = { source = ./scripts/shot.sh; executable = true; };
+    "bin/vol" = { source = ./scripts/vol.sh; executable = true; };
+    "bin/bright" = { source = ./scripts/bright.sh; executable = true; };
+    "bin/gaps-toggle" = { source = ./scripts/gaps-toggle.sh; executable = true; };
+    "bin/opacity-toggle" = { source = ./scripts/opacity-toggle.sh; executable = true; };
+    "bin/idle-toggle" = { source = ./scripts/idle-toggle.sh; executable = true; };
+    "bin/nightlight" = { source = ./scripts/nightlight.sh; executable = true; };
+    "bin/anim-toggle" = { source = ./scripts/anim-toggle.sh; executable = true; };
+    "bin/power-menu" = { source = ./scripts/power-menu.sh; executable = true; };
+    "bin/clip" = { source = ./scripts/clip.sh; executable = true; };
+    "bin/music-preview" = { source = ./scripts/music-preview.sh; executable = true; };
+    "bin/state-preview" = { source = ./scripts/state-preview.sh; executable = true; };
+    "bin/say" = { source = ./scripts/say.sh; executable = true; };
+
+    # Hostel captive-portal auto-login (event-driven, logs in on disconnect).
+    # Credentials stay OUT of the store in ~/.config/hostel-portal/credentials.
+    "bin/hostel-portal" = { source = ./scripts/hostel-portal.sh; executable = true; };
+
+    # Migrated real files from ~/bin (single source of truth, no duplication).
+    "bin/ai-mic" = { source = ./scripts/ai-mic.sh; executable = true; };
+    "bin/ai-mic-menu" = { source = ./scripts/ai-mic-menu.sh; executable = true; };
+    "bin/ai-mic-preview" = { source = ./scripts/ai-mic-preview.sh; executable = true; };
+    "bin/bb-type-watcher" = { source = ./scripts/bb-type-watcher.sh; executable = true; };
+    "bin/brave-origin" = { source = ./scripts/brave-origin.sh; executable = true; };
+    "bin/notif-listener" = { source = ./scripts/notif-listener.sh; executable = true; };
+    "bin/notif-menu" = { source = ./scripts/notif-menu.sh; executable = true; };
+    "bin/notif-preview" = { source = ./scripts/notif-preview.sh; executable = true; };
+    "bin/notif-refresh-state" = { source = ./scripts/notif-refresh-state.sh; executable = true; };
+    "bin/obsidian" = { source = ./scripts/obsidian.sh; executable = true; };
+    "bin/opencode-v1-wrapper" = { source = ./scripts/opencode-v1-wrapper.sh; executable = true; };
+
+    # Omni observer: tiered watcher + CLI + wofi menu + waybar status.
+    "bin/omni-watch" = { source = ./scripts/omni-watch.py; executable = true; };
+    "bin/omni" = { source = ./scripts/omni.py; executable = true; };
+    "bin/omni-menu" = { source = ./scripts/omni-menu.sh; executable = true; };
+    "bin/omni-status-preview" = { source = ./scripts/omni-status-preview.sh; executable = true; };
+    "bin/omni-dash" = { source = ./scripts/omni-dash.py; executable = true; };
+    "bin/omni-dash-open" = { source = ./scripts/omni-dash-open.sh; executable = true; };
+
+    # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
+    "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
+  };
+
+  systemd.user.services."hostel-portal" = {
+    Unit = {
+      Description = "Hostel portal auto-login (on disconnect)";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/hostel-portal";
+      Restart = "always";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
+
+  systemd.user.services."omni-watch" = {
+    Unit = {
+      Description = "Omni observer: tiered system event logger";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/omni-watch";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."omni-dash" = {
+    Unit = {
+      Description = "Omni status dashboard (localhost:8899)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/omni-dash";
+      Restart = "always";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # iPad virtual display: creates the Sunshine headless output at login and
+  # re-applies workspace 5/SD to it (SD name is runtime-only, lost on reboot).
+  systemd.user.services."ipad-display" = {
+    Unit = {
+      Description = "iPad virtual display + SD workspace layout";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "/home/yuv/bin/ipad-display ensure";
+      RemainAfterExit = true;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."waybar-top" = {
+    Unit = {
+      Description = "Waybar top bar";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/run/current-system/sw/bin/waybar";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."waybar-bottom" = {
+    Unit = {
+      Description = "Waybar bottom bar (omni/music/idle/night/notif/mic)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/run/current-system/sw/bin/waybar -c %h/.config/waybar/config-bottom";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Home Manager can also manage your environment variables through
+  # 'home.sessionVariables'. These will be explicitly sourced when using a
+  # shell provided by Home Manager. If you don't want to manage your shell
+  # through Home Manager then you have to manually source 'hm-session-vars.sh'
+  # located at either
+  #
+  #  ~/.nix-profile/etc/profile.d/hm-session-vars.sh
+  #
+  # or
+  #
+  #  ~/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh
+  #
+  # or
+  #
+  #  /etc/profiles/per-user/yuv/etc/profile.d/hm-session-vars.sh
+  #
+  home.sessionVariables = {
+    # EDITOR = "emacs";
+  };
+
+  # Prepend ~/bin to PATH so local wrappers (e.g. obsidian/brave-origin forced to
+  # XWayland+0.8 DSF for a 1.0 effective scale) shadow the system binaries.
+  # Also add npm-global bin so globally installed npm CLIs (command-code, freebuff, manicode) resolve.
+  home.sessionPath = [
+    "/home/yuv/bin"
+    "/home/yuv/.npm-global/bin"
+  ];
+
+  # Let Home Manager install and manage itself.
+  programs.home-manager.enable = true;
+
+  # Enable Bash management to ensure ~/.bashrc sources hm-session-vars.sh
+  programs.bash.enable = true;
+
+  # Ensure ~/.bashrc sources Home Manager session vars so npm-global CLIs resolve
+  programs.bash.initExtra = ''
+    if [ -f "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
+      . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+    fi
+  '';
+}

@@ -1,0 +1,8 @@
+[Icon Theme]
+Name=PlusCursor
+Comment=Plus/crosshair cursor theme
+Directories=cursors
+
+[cursors]
+Size=32
+Context=Cursors
