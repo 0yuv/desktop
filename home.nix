@@ -127,11 +127,9 @@
     # Nix store; editing them does not require a rebuild (restart the service).
     "bin/battery-monitor" = {
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/monitor.py";
-      executable = true;
     };
     "bin/battery-monitor-dash" = {
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/dashboard.py";
-      executable = true;
     };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
