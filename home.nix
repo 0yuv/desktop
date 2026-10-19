@@ -131,6 +131,9 @@
     "bin/battery-monitor-dash" = {
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/dashboard.py";
     };
+    "bin/battery-report" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
+    };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
@@ -262,6 +265,32 @@
       OnCalendar = "*-*-* 21:00:00";
       Persistent = true;
       RandomizedDelaySec = "15m";
+    };
+    Install = {
+      WantedBy = [ "timers.target" ];
+    };
+  };
+
+  # Weekly battery report, plus the one-week checkpoint on 2026-10-26.
+  systemd.user.services."battery-report" = {
+    Unit = {
+      Description = "Battery usage report (weekly + one-week checkpoint)";
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "/home/yuv/bin/battery-report --write";
+      Nice = 10;
+    };
+  };
+
+  systemd.user.timers."battery-report" = {
+    Unit = {
+      Description = "Battery usage report timer";
+    };
+    Timer = {
+      OnCalendar = [ "Sun *-*-* 20:00:00" "2026-10-26 20:00:00" ];
+      Persistent = true;
+      RandomizedDelaySec = "10m";
     };
     Install = {
       WantedBy = [ "timers.target" ];
