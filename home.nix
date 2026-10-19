@@ -123,8 +123,16 @@
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
 
     # Battery usage monitor (dev source in ~/dev/battery-monitor, git-backed).
-    "bin/battery-monitor" = { source = /home/yuv/dev/battery-monitor/monitor.py; executable = true; };
-    "bin/battery-monitor-dash" = { source = /home/yuv/dev/battery-monitor/dashboard.py; executable = true; };
+    # Out-of-store symlinks keep the dev files live without copying them into the
+    # Nix store; editing them does not require a rebuild (restart the service).
+    "bin/battery-monitor" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/monitor.py";
+      executable = true;
+    };
+    "bin/battery-monitor-dash" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/dashboard.py";
+      executable = true;
+    };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
