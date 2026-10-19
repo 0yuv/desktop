@@ -121,6 +121,13 @@
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
+
+    # Battery usage monitor (dev source in ~/dev/battery-monitor, git-backed).
+    "bin/battery-monitor" = { source = /home/yuv/dev/battery-monitor/monitor.py; executable = true; };
+    "bin/battery-monitor-dash" = { source = /home/yuv/dev/battery-monitor/dashboard.py; executable = true; };
+
+    # Daily backup safety net (snapshot + push; excludes commits + syncthing).
+    "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
   };
 
   systemd.user.services."hostel-portal" = {
@@ -189,6 +196,69 @@
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Read-only battery telemetry sampler. Never changes power settings.
+  systemd.user.services."battery-monitor" = {
+    Unit = {
+      Description = "Battery usage monitor (read-only JSONL sampler)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/battery-monitor";
+      Restart = "always";
+      RestartSec = 5;
+      Nice = 10;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services."battery-monitor-dash" = {
+    Unit = {
+      Description = "Battery usage dashboard (localhost:8901)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/battery-monitor-dash";
+      Restart = "always";
+      RestartSec = 5;
+      Nice = 10;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Daily backup safety net: snapshot + commit/push (never commits or syncthing).
+  systemd.user.services."backup-sequence" = {
+    Unit = {
+      Description = "Daily backup sequence (snapshot + git push)";
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "/home/yuv/bin/backup-sequence";
+      Nice = 10;
+    };
+  };
+
+  systemd.user.timers."backup-sequence" = {
+    Unit = {
+      Description = "Daily backup sequence timer";
+    };
+    Timer = {
+      OnCalendar = "*-*-* 21:00:00";
+      Persistent = true;
+      RandomizedDelaySec = "15m";
+    };
+    Install = {
+      WantedBy = [ "timers.target" ];
     };
   };
 
