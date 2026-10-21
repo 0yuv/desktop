@@ -9,10 +9,22 @@ CONF="$HOME/.config/sunshine/sunshine.conf"
 MODE="2360x1640@60"
 SCALE="1.25"
 
+headless_all_names() {
+  "$HYPRCTL" monitors -j 2>/dev/null | "$PY" -c '
+import json, sys
+try:
+    ms = json.load(sys.stdin)
+except Exception:
+    raise SystemExit
+names = [m["name"] for m in ms if m["name"].startswith("HEADLESS")]
+print(" ".join(names))
+'
+}
+
 headless_index() {
   # Numeric index of the headless output in Sunshine's Wayland monitor order
-  # (the 2025.924 build only matches output_name by number, and HEADLESS-N
-  # names shift every session, so resolve the stable index at runtime).
+  # (Sunshine 2025.924 matches output_name by number, and HEADLESS-N names
+  # shift every session, so resolve the stable index at runtime).
   "$HYPRCTL" monitors -j 2>/dev/null | "$PY" -c '
 import json, sys
 try:
@@ -81,6 +93,20 @@ sync_sunshine() {
 cmd="${1:-ensure}"
 case "$cmd" in
   ensure)
+    # Guard against concurrent execution: both the Hyprland exec-once and
+    # ipad-display.service call "ensure" at login, which would create
+    # duplicate headless outputs.
+    exec 9>"$HOME/.cache/ipad-display.lock"
+    flock -n 9 || exit 0
+
+    # Remove all headless outputs from prior sessions and create a fresh one.
+    # Stale phantom outputs shift indices and widen the virtual desktop,
+    # letting the cursor wander through invisible space.
+    for stale in $(headless_all_names); do
+      "$HYPRCTL" output remove "$stale" >/dev/null 2>&1 || true
+    done
+    sleep 0.5
+
     name="$(headless_name)"
     if [[ -z "$name" ]]; then
       "$HYPRCTL" output create headless >/dev/null
@@ -97,10 +123,9 @@ case "$cmd" in
     echo "ipad-display: $name (index $(headless_index)) ready at $MODE (right of laptop)"
     ;;
   remove)
-    name="$(headless_name)"
-    if [[ -n "$name" ]]; then
-      "$HYPRCTL" output remove "$name" >/dev/null
-    fi
+    for stale in $(headless_all_names); do
+      "$HYPRCTL" output remove "$stale" >/dev/null 2>&1 || true
+    done
     echo "ipad-display: virtual display removed"
     ;;
   toggle)
