@@ -40,6 +40,12 @@
     xwayland.enable = true;
   };
 
+  # --- Mini Militia (game) support ---
+  # Waydroid emulates Android; loads binder + ashmem kernel drivers needed
+  # for the container to talk to the host GPU/audio/etc.
+  programs.waydroid.enable = true;
+  boot.kernelModules = [ "ashmem_linux" "binder_linux" ];
+
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -93,7 +99,7 @@
   users.users.yuv = {
     isNormalUser = true;
     description = "yuv";
-    extraGroups = [ "networkmanager" "wheel" "video" "audio" "uinput" "avahi" ];
+    extraGroups = [ "networkmanager" "wheel" "video" "audio" "uinput" "avahi" "waydroid" ];
     packages = with pkgs; [];
   };
 
@@ -108,7 +114,7 @@
 
         # apps
         yazi
-	pcmanfm-qt
+        pcmanfm-qt
         opencode
         foot
         brave-origin
@@ -123,19 +129,20 @@
         openssh
         android-tools
         scrcpy
+        waydroid
 
         # system
         udiskie
         brightnessctl
         playerctl
-	bluetuith
-	grim
+        bluetuith
+        grim
 
         # desktop
         hyprlock
-        wofi 
-	waybar
-		
+        wofi
+        waybar
+
         # dev
         nodejs
         python3
