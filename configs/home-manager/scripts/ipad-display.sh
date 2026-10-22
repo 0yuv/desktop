@@ -93,20 +93,17 @@ sync_sunshine() {
 cmd="${1:-ensure}"
 case "$cmd" in
   ensure)
-    # Guard against concurrent execution: both the Hyprland exec-once and
-    # ipad-display.service call "ensure" at login, which would create
-    # duplicate headless outputs.
-    exec 9>"$HOME/.cache/ipad-display.lock"
-    flock -n 9 || exit 0
-
-    # Remove all headless outputs from prior sessions and create a fresh one.
-    # Stale phantom outputs shift indices and widen the virtual desktop,
-    # letting the cursor wander through invisible space.
-    for stale in $(headless_all_names); do
-      "$HYPRCTL" output remove "$stale" >/dev/null 2>&1 || true
-    done
-    sleep 0.5
-
+    # Remove stale headless outputs from prior sessions (keep only the last).
+    # A phantom HEADLESS output shifts the live one's index and widens the
+    # virtual desktop, letting the cursor wander through invisible space.
+    last_head="$(headless_name)"
+    if [[ -n "$last_head" ]]; then
+      for stale in $(headless_all_names); do
+        [[ "$stale" == "$last_head" ]] && continue
+        "$HYPRCTL" output remove "$stale" >/dev/null 2>&1 || true
+      done
+      sleep 0.5
+    fi
     name="$(headless_name)"
     if [[ -z "$name" ]]; then
       "$HYPRCTL" output create headless >/dev/null
