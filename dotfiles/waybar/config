@@ -3,14 +3,35 @@
   "position": "top",
   "height": 28,
   "spacing": 8,
-   "modules-left":   ["custom/lock", "custom/apps", "custom/files", "custom/vault", "hyprland/workspaces"],
+  "modules-left": [
+    "custom/lock",
+    "custom/apps",
+    "custom/files",
+    "custom/vault",
+    "hyprland/workspaces"
+  ],
   "modules-center": [],
-  "modules-right": ["network", "bluetooth", "battery", "pulseaudio", "backlight", "custom/power", "clock"],
+  "modules-right": [
+    "network",
+    "bluetooth",
+    "battery",
+    "pulseaudio",
+    "backlight",
+    "custom/power",
+    "clock"
+  ],
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
     "format": "{name}",
-    "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] }
+    "sort-by": "id",
+    "show-special": false,
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
   },
   "clock": {
     "format": "{:%H:%M  %a %d %b}",
@@ -43,7 +64,10 @@
     "format-plugged": "bat {capacity}% +",
     "format-full": "bat {capacity}%",
     "tooltip-format": "Battery: {capacity}% ({timeTo})",
-    "states": { "warning": 30, "critical": 15 }
+    "states": {
+      "warning": 30,
+      "critical": 15
+    }
   },
   "pulseaudio": {
     "format": "vol {volume}%",

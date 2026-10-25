@@ -121,6 +121,7 @@
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
+    "bin/ws-nav" = { source = ./scripts/ws-nav.py; executable = true; };
 
     # Battery usage monitor (dev source in ~/dev/battery-monitor, git-backed).
     # Out-of-store symlinks keep the dev files live without copying them into the
@@ -191,7 +192,7 @@
   };
 
   # iPad virtual display: creates the Sunshine headless output at login and
-  # re-applies workspace 5/SD to it (SD name is runtime-only, lost on reboot).
+  # moves the named SD workspace onto it, leaving numeric workspaces on eDP-1.
   systemd.user.services."ipad-display" = {
     Unit = {
       Description = "iPad virtual display + SD workspace layout";
