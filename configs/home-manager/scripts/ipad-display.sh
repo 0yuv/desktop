@@ -18,8 +18,10 @@ exec 9>"${XDG_RUNTIME_DIR:-/tmp}/ipad-display.lock"
 
 HYPRCTL=/run/current-system/sw/bin/hyprctl
 PY=/run/current-system/sw/bin/python3
+SS=/run/current-system/sw/bin/ss
 CONF="$HOME/.config/sunshine/sunshine.conf"
-MODE="2360x1640@60"
+# 1920x1200@60 keeps the iPad usable while cutting compositor/encode load ~40%.
+MODE="1920x1200@60"
 LAPTOP_SCALE_FALLBACK="1.25"
 
 monitor_list() {
@@ -102,17 +104,35 @@ print(focused["name"] if focused else "")
 '
 }
 
+layout_signature() {
+  monitor_list | "$PY" -c '
+import json, sys
+try:
+    ms = json.load(sys.stdin)
+except Exception:
+    raise SystemExit
+for m in sorted(ms, key=lambda m: m["name"]):
+    print("{},{},{},{},{},{}".format(
+        m["name"], m["x"], m["y"], m["scale"], m["width"], m["height"]))
+'
+}
+
 set_layout() {
   # Laptop first at auto, then iPad auto-right of it. auto-right keeps the iPad
   # physically right of the laptop without hardcoding pixel offsets. The iPad
   # uses the laptop's current scale so UI elements match the main screen.
   local ipad="$1"
-  local laptop laptop_scale
+  local laptop laptop_scale before after
   laptop="$(laptop_name)"
   laptop_scale="$(laptop_scale)"
   [[ -n "$laptop_scale" ]] || laptop_scale="$LAPTOP_SCALE_FALLBACK"
+  before="$(layout_signature)"
   "$HYPRCTL" keyword monitor "${laptop},preferred,auto,${laptop_scale}" >/dev/null
   "$HYPRCTL" keyword monitor "${ipad},${MODE},auto-right,${laptop_scale}" >/dev/null
+  after="$(layout_signature)"
+  if [[ "$before" != "$after" ]]; then
+    LAYOUT_CHANGED=1
+  fi
 }
 
 migrate_legacy_sd() {
@@ -167,15 +187,25 @@ for w in ws:
 }
 
 sync_sunshine() {
+  local changed=0
   mkdir -p "$(dirname "$CONF")"
   if [[ ! -f "$CONF" ]]; then
     printf 'sunshine_name = yos\ncapture = wlr\noutput_name = %s\n' "$1" > "$CONF"
+    changed=1
   elif grep -q '^output_name' "$CONF"; then
-    sed -i -E "s|^output_name = .*|output_name = $1|" "$CONF"
+    if ! grep -qx "output_name = $1" "$CONF"; then
+      sed -i -E "s|^output_name = .*|output_name = $1|" "$CONF"
+      changed=1
+    fi
   else
     printf 'output_name = %s\n' "$1" >> "$CONF"
+    changed=1
   fi
-  if systemctl --user is-active -q sunshine.service 2>/dev/null; then
+  if [[ "$changed" == 1 ]] && systemctl --user is-active -q sunshine.service 2>/dev/null; then
+    # Never interrupt an active Moonlight stream just to refresh config.
+    if "$SS" -Htn state established 2>/dev/null | grep -qE ':(47984|47989|48010)[[:space:]]'; then
+      return 0
+    fi
     systemctl --user restart sunshine.service
   fi
 }
@@ -225,6 +255,7 @@ case "$cmd" in
       exit 1
     fi
 
+    LAYOUT_CHANGED=0
     set_layout "$name"
     migrate_legacy_sd
     ensure_sd_workspace "$name"
@@ -243,9 +274,14 @@ case "$cmd" in
     sync_sunshine "$(headless_index)"
 
     # Waybar builds a bar for outputs that exist at startup. A headless output
-    # created later gets an empty bar, so reload the top bar once on creation.
-    if [[ "$created" == 1 ]] && systemctl --user is-active -q waybar-top.service 2>/dev/null; then
-      systemctl --user restart waybar-top.service >/dev/null 2>&1 || true
+    # created later (or re-scaled/repositioned) gets an empty bar, so restart
+    # both bars once when the output or layout actually changes.
+    if [[ "$created" == 1 || "${LAYOUT_CHANGED:-0}" == 1 ]]; then
+      for bar in waybar-top.service waybar-bottom.service; do
+        if systemctl --user is-active -q "$bar" 2>/dev/null; then
+          systemctl --user restart "$bar" >/dev/null 2>&1 || true
+        fi
+      done
     fi
 
     echo "ipad-display: $name (index $(headless_index)) ready at $MODE (iPad right at $(laptop_scale)x)"
