@@ -41,7 +41,7 @@ off) set_off ;;
 esac
 
 if animations_off; then
-  notify-send -i video-display "Animations disabled"
+  notify-send -i video-display "Animations disabled" || true
 else
-  notify-send -i video-display "Animations enabled"
+  notify-send -i video-display "Animations enabled" || true
 fi

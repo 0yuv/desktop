@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -23,6 +23,12 @@
 
     # local speech-to-text for ai-mic button
     pkgs.whisper-cpp
+
+    # Wallpaper processing
+    pkgs.imagemagick
+
+    # Cursor fallbacks for GTK/Waybar
+    pkgs.adwaita-icon-theme
 
     # Omarchy-port utilities (capture, OSD deps, idle/nightlight)
     pkgs.slurp
@@ -76,6 +82,17 @@
     ".config/wofi".source = ./dotfiles/wofi;
     ".config/foot".source = ./dotfiles/foot;
 
+    # Keep the graphical session target alive independently of Sunshine.
+    # sunshine.service is the only unit that wants this target, so with
+    # StopWhenUnneeded=yes a Sunshine stop tears down waybar, portals,
+    # hyprpaper, and the rest of the session. Allow the manual start used
+    # in hyprland.conf and keep the target alive when Sunshine stops.
+    ".config/systemd/user/graphical-session.target.d/override.conf".text = ''
+      [Unit]
+      RefuseManualStart=no
+      StopWhenUnneeded=no
+    '';
+
     # Omarchy-port scripts (executable, land in ~/bin via sessionPath).
     # Sources live in ./scripts/ so `os_backup/backup.sh` picks them up
     # with the rest of the home-manager source.
@@ -123,6 +140,9 @@
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
     "bin/ws-nav" = { source = ./scripts/ws-nav.py; executable = true; };
 
+    # Keep the iPad headless layout repaired after Hyprland reloads its config.
+    "bin/hypr-config-reload" = { source = ./scripts/hypr-config-reload.py; executable = true; };
+
     # Battery usage monitor (dev source in ~/dev/battery-monitor, git-backed).
     # Out-of-store symlinks keep the dev files live without copying them into the
     # Nix store; editing them does not require a rebuild (restart the service).
@@ -138,7 +158,42 @@
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
+
+    # Wallpaper: process any image to the 1920x1080 dim/blur "Stark Lab" style
+    # and apply it live through hyprpaper.
+    "bin/wallpaper" = { source = ./scripts/wallpaper.sh; executable = true; };
   };
+
+  # Seed the mutable live wallpaper once. hyprpaper points at current.jpg so
+  # future `wallpaper <image>` calls persist across logins without rebuilding.
+  home.activation.seedWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    mkdir -p "$HOME/.local/share/wallpapers"
+    if [ ! -e "$HOME/.local/share/wallpapers/current.jpg" ]; then
+      install -m 644 "${./dotfiles/hypr/wallpapers/tony-stark.jpg}" "$HOME/.local/share/wallpapers/current.jpg"
+    fi
+  '';
+
+  # Waybar/GTK cannot load the symlinked or crosshair cursor files in pluscursor.
+  # Generate pluscursor-gtk with real files and Adwaita fallbacks for hand2/arrow.
+  home.activation.gtkCursorTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    source="$HOME/.icons/pluscursor/cursors"
+    target="$HOME/.icons/pluscursor-gtk"
+    adwaita="${pkgs.adwaita-icon-theme}/share/icons/Adwaita/cursors"
+    if [ -d "$source" ]; then
+      mkdir -p "$target/cursors"
+      printf '[Icon Theme]\nName=PlusCursor GTK\nComment=Plus/crosshair cursor theme with valid GTK fallbacks\n' > "$target/index.theme"
+      for cursor in "$source"/*; do
+        [ -e "$cursor" ] || continue
+        cp -L "$cursor" "$target/cursors/$(basename "$cursor")"
+      done
+      if [ -e "$adwaita/pointer" ]; then
+        cp -L "$adwaita/pointer" "$target/cursors/hand2"
+      fi
+      if [ -e "$adwaita/default" ]; then
+        cp -L "$adwaita/default" "$target/cursors/arrow"
+      fi
+    fi
+  '';
 
   systemd.user.services."hostel-portal" = {
     Unit = {
@@ -203,6 +258,45 @@
       Type = "oneshot";
       ExecStart = "/home/yuv/bin/ipad-display ensure";
       RemainAfterExit = true;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Supervised wallpaper daemon. The helper restarts this after replacing
+  # current.jpg because hyprpaper 0.8.4's IPC is newer than hyprctl 0.52.1.
+  systemd.user.services."hyprpaper" = {
+    Unit = {
+      Description = "Hyprpaper wallpaper daemon";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Hyprland config reloads reset the headless output and move SD back to the
+  # laptop. Poll the layout and re-apply it when it drifts. A persistent
+  # configreloaded socket listener blocked Hyprland's command socket.
+  systemd.user.services."hypr-config-reload" = {
+    Unit = {
+      Description = "Keep iPad headless layout repaired after Hyprland config reload";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/hypr-config-reload";
+      Restart = "always";
+      RestartSec = 2;
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
