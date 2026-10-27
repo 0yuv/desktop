@@ -20,8 +20,8 @@ HYPRCTL=/run/current-system/sw/bin/hyprctl
 PY=/run/current-system/sw/bin/python3
 SS=/run/current-system/sw/bin/ss
 CONF="$HOME/.config/sunshine/sunshine.conf"
-# 1920x1200@60 keeps the iPad usable while cutting compositor/encode load ~40%.
-MODE="1920x1200@60"
+# 2360x1640@60 is the iPad-native layout used by the Stark Lab display setup.
+MODE="2360x1640@60"
 LAPTOP_SCALE_FALLBACK="1.25"
 
 monitor_list() {

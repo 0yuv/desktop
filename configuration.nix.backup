@@ -43,7 +43,7 @@
   # --- Mini Militia (game) support ---
   # Waydroid emulates Android; loads binder + ashmem kernel drivers needed
   # for the container to talk to the host GPU/audio/etc.
-  programs.waydroid.enable = true;
+  virtualisation.waydroid.enable = true;
   boot.kernelModules = [ "ashmem_linux" "binder_linux" ];
 
   services.pipewire = {
