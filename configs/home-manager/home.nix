@@ -106,6 +106,7 @@
     "bin/nightlight" = { source = ./scripts/nightlight.sh; executable = true; };
     "bin/anim-toggle" = { source = ./scripts/anim-toggle.sh; executable = true; };
     "bin/power-menu" = { source = ./scripts/power-menu.sh; executable = true; };
+    "bin/power-saver" = { source = ./scripts/power-saver.sh; executable = true; };
     "bin/clip" = { source = ./scripts/clip.sh; executable = true; };
     "bin/music-preview" = { source = ./scripts/music-preview.sh; executable = true; };
     "bin/state-preview" = { source = ./scripts/state-preview.sh; executable = true; };
