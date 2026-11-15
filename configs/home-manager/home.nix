@@ -32,6 +32,7 @@
 
     # Omarchy-port utilities (capture, OSD deps, idle/nightlight)
     pkgs.slurp
+    pkgs.wf-recorder
     pkgs.hyprpicker
     pkgs.jq
     pkgs.libnotify
@@ -98,6 +99,7 @@
     # with the rest of the home-manager source.
     "bin/shot-region" = { source = ./scripts/shot-region.sh; executable = true; };
     "bin/shot" = { source = ./scripts/shot.sh; executable = true; };
+    "bin/rec" = { source = ./scripts/rec.sh; executable = true; };
     "bin/vol" = { source = ./scripts/vol.sh; executable = true; };
     "bin/bright" = { source = ./scripts/bright.sh; executable = true; };
     "bin/gaps-toggle" = { source = ./scripts/gaps-toggle.sh; executable = true; };
