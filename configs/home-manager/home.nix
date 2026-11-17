@@ -118,6 +118,10 @@
     # Credentials stay OUT of the store in ~/.config/hostel-portal/credentials.
     "bin/hostel-portal" = { source = ./scripts/hostel-portal.sh; executable = true; };
 
+    # Wi-Fi emergency recovery for the RTL8852BE that drops off the PCIe bus
+    # after an rtw89 firmware hang (no wireless menu in nmtui while offline).
+    "bin/wifi-rescue" = { source = ./scripts/wifi-rescue.sh; executable = true; };
+
     # Migrated real files from ~/bin (single source of truth, no duplication).
     "bin/ai-mic" = { source = ./scripts/ai-mic.sh; executable = true; };
     "bin/ai-mic-menu" = { source = ./scripts/ai-mic-menu.sh; executable = true; };

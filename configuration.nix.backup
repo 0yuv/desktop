@@ -20,6 +20,9 @@
 
   networking.networkmanager.enable = true;
 
+  # Realtek RTL8852BE (10ec:b85b): keep the radio out of aggressive power save.
+  networking.networkmanager.wifi.powersave = false;
+
   # iPad second display via Moonlight. The native module owns the firewall
   # port offsets (base 47989), uinput/tablet input, the mDNS responder
   # Moonlight iOS needs for discovery, and a user service tied to
@@ -45,6 +48,12 @@
   # for the container to talk to the host GPU/audio/etc.
   virtualisation.waydroid.enable = true;
   boot.kernelModules = [ "ashmem_linux" "binder_linux" ];
+
+  # RTL8852BE hangs/drops off the PCIe bus under ASPM L1/L1SS. Disable PCIe
+  # power management for this card only so it stays linked.
+  boot.extraModprobeConfig = ''
+    options rtw89_pci disable_aspm_l1=1 disable_aspm_l1ss=1 disable_clkreq=1
+  '';
 
   services.pipewire = {
     enable = true;
