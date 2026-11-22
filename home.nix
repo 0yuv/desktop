@@ -163,6 +163,15 @@
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
     };
 
+    # Herald / overseer: voice layer over agentic activity (dev source in
+    # ~/dev/overseer, git-backed). Out-of-store symlinks stay live after edits.
+    "bin/overseer" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer";
+    };
+    "bin/overseer-preview" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer-preview";
+    };
+
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
 
@@ -180,9 +189,14 @@
     fi
   '';
 
+  # Render the custom '+' cursor (white core, black outline) into ~/.icons/pluscursor.
+  home.activation.renderPlusCursor = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${pkgs.python3}/bin/python3 ${./scripts/pluscursor-gen.py} "$HOME/.icons/pluscursor"
+  '';
+
   # Waybar/GTK cannot load the symlinked or crosshair cursor files in pluscursor.
   # Generate pluscursor-gtk with real files and Adwaita fallbacks for hand2/arrow.
-  home.activation.gtkCursorTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.gtkCursorTheme = lib.hm.dag.entryAfter [ "renderPlusCursor" ] ''
     source="$HOME/.icons/pluscursor/cursors"
     target="$HOME/.icons/pluscursor-gtk"
     adwaita="${pkgs.adwaita-icon-theme}/share/icons/Adwaita/cursors"
@@ -247,6 +261,26 @@
       ExecStart = "/home/yuv/bin/omni-dash";
       Restart = "always";
       RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # Herald: voice layer over agentic activity (dev source in ~/dev/overseer).
+  # Watches the Command Code hook inbox, queues speech through `say`.
+  systemd.user.services."overseer" = {
+    Unit = {
+      Description = "Herald: voice layer over agentic activity";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/overseer daemon";
+      Restart = "always";
+      RestartSec = 3;
+      Nice = 5;
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
