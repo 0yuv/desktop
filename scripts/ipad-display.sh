@@ -40,8 +40,15 @@ PY=/run/current-system/sw/bin/python3
 SS=/run/current-system/sw/bin/ss
 SYSTEMCTL=/run/current-system/sw/bin/systemctl
 CONF="$HOME/.config/sunshine/sunshine.conf"
-# 2360x1640@60 is the iPad-native layout used by the Stark Lab display setup.
-MODE="2360x1640@60"
+# Stream resolution of the virtual iPad display. Sunshine's Wayland (wlr)
+# backend encodes at the captured monitor's mode, so this IS the encoded
+# resolution -- not just the desktop size. 1920x1330 keeps the iPad's
+# 2360x1640 (1.439:1) aspect at ~34% fewer pixels, which is the single biggest
+# latency win on the Radeon 610M. Height is a multiple of 10 so Hyprland can
+# keep the 1.25 scale (logical 1536x1064, matching the laptop's UI scale).
+# Keep this literal MODE="WxH@fps" form: hypr-config-reload.py parses it.
+# For native/sharp edit to 2360x1640@60; for fastest to 1600x1110@60.
+MODE="1920x1330@60"
 LAPTOP_SCALE_FALLBACK="1.25"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ipad-display"
 STATE_FILE="$STATE_DIR/state.json"
