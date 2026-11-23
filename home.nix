@@ -233,42 +233,10 @@
     };
   };
 
-  systemd.user.services."omni-watch" = {
-    Unit = {
-      Description = "Omni observer: tiered system event logger";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      Type = "simple";
-      ExecStart = "/home/yuv/bin/omni-watch";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
-  };
-
-  systemd.user.services."omni-dash" = {
-    Unit = {
-      Description = "Omni status dashboard (localhost:8899)";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      Type = "simple";
-      ExecStart = "/home/yuv/bin/omni-dash";
-      Restart = "always";
-      RestartSec = 5;
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
-  };
-
   # Herald: voice layer over agentic activity (dev source in ~/dev/overseer).
   # Watches the Command Code hook inbox, queues speech through `say`.
+  # TEMPORARILY DISABLED — uncomment to re-enable the overseer daemon.
+  /*
   systemd.user.services."overseer" = {
     Unit = {
       Description = "Herald: voice layer over agentic activity";
@@ -286,6 +254,7 @@
       WantedBy = [ "graphical-session.target" ];
     };
   };
+  */
 
   # iPad virtual display: creates the Sunshine headless output at login and
   # moves the named SD workspace onto it, leaving numeric workspaces on eDP-1.
@@ -484,7 +453,9 @@
   #  /etc/profiles/per-user/yuv/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
-    # EDITOR = "emacs";
+    # Standard opt-out honored by Command Code (and other tools): stops all
+    # telemetry, trace exporters, and machine fingerprinting.
+    DO_NOT_TRACK = "1";
   };
 
   # Prepend ~/bin to PATH so local wrappers (e.g. obsidian/brave-origin forced to
