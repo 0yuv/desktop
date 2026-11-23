@@ -163,6 +163,15 @@
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
     };
 
+    # Herald / overseer: voice layer over agentic activity (dev source in
+    # ~/dev/overseer, git-backed). Out-of-store symlinks stay live after edits.
+    "bin/overseer" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer";
+    };
+    "bin/overseer-preview" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer-preview";
+    };
+
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
 
@@ -180,9 +189,14 @@
     fi
   '';
 
+  # Render the custom '+' cursor (white core, black outline) into ~/.icons/pluscursor.
+  home.activation.renderPlusCursor = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${pkgs.python3}/bin/python3 ${./scripts/pluscursor-gen.py} "$HOME/.icons/pluscursor"
+  '';
+
   # Waybar/GTK cannot load the symlinked or crosshair cursor files in pluscursor.
   # Generate pluscursor-gtk with real files and Adwaita fallbacks for hand2/arrow.
-  home.activation.gtkCursorTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.gtkCursorTheme = lib.hm.dag.entryAfter [ "renderPlusCursor" ] ''
     source="$HOME/.icons/pluscursor/cursors"
     target="$HOME/.icons/pluscursor-gtk"
     adwaita="${pkgs.adwaita-icon-theme}/share/icons/Adwaita/cursors"
@@ -219,39 +233,28 @@
     };
   };
 
-  systemd.user.services."omni-watch" = {
+  # Herald: voice layer over agentic activity (dev source in ~/dev/overseer).
+  # Watches the Command Code hook inbox, queues speech through `say`.
+  # TEMPORARILY DISABLED — uncomment to re-enable the overseer daemon.
+  /*
+  systemd.user.services."overseer" = {
     Unit = {
-      Description = "Omni observer: tiered system event logger";
+      Description = "Herald: voice layer over agentic activity";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/omni-watch";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
-  };
-
-  systemd.user.services."omni-dash" = {
-    Unit = {
-      Description = "Omni status dashboard (localhost:8899)";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      Type = "simple";
-      ExecStart = "/home/yuv/bin/omni-dash";
+      ExecStart = "/home/yuv/bin/overseer daemon";
       Restart = "always";
-      RestartSec = 5;
+      RestartSec = 3;
+      Nice = 5;
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
     };
   };
+  */
 
   # iPad virtual display: creates the Sunshine headless output at login and
   # moves the named SD workspace onto it, leaving numeric workspaces on eDP-1.
@@ -450,7 +453,9 @@
   #  /etc/profiles/per-user/yuv/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
-    # EDITOR = "emacs";
+    # Standard opt-out honored by Command Code (and other tools): stops all
+    # telemetry, trace exporters, and machine fingerprinting.
+    DO_NOT_TRACK = "1";
   };
 
   # Prepend ~/bin to PATH so local wrappers (e.g. obsidian/brave-origin forced to

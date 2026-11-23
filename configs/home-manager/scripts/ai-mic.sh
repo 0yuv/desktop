@@ -93,7 +93,15 @@ route() {
   log_event transcript "$txt"
   case "$mode" in
     stt) printf '%s' "$txt" | /home/yuv/.nix-profile/bin/wtype - ;;
-    agent) ans="$(/home/yuv/bin/omni ask "$txt")"; echo "ai-mic [agent]: $txt -> $ans" >&2; printf '%s' "$ans" | /home/yuv/bin/say ;;
+    agent)
+      if [ "$(/home/yuv/bin/overseer pending-count 2>/dev/null || echo 0)" -gt 0 ]; then
+        echo "ai-mic [herald]: $txt" >&2
+        /home/yuv/bin/overseer voice "$txt"
+      else
+        ans="$(/home/yuv/bin/omni ask "$txt")"
+        echo "ai-mic [agent]: $txt -> $ans" >&2
+        printf '%s' "$ans" | /home/yuv/bin/say
+      fi ;;
     computer-use) echo "ai-mic [computer-use stub]: $txt" >&2 ;;
   esac
 }

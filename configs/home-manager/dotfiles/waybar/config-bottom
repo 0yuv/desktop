@@ -3,15 +3,15 @@
   "position": "bottom",
   "height": 28,
   "spacing": 8,
-  "modules-left": ["custom/omni"],
+  "modules-left": ["custom/overseer"],
   "modules-center": ["custom/ai-mic"],
   "modules-right": ["custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview"],
-  "custom/omni": {
-    "exec": "/home/yuv/bin/omni-status-preview",
+  "custom/overseer": {
+    "exec": "/home/yuv/bin/overseer-preview",
     "return-type": "json",
     "interval": 10,
-    "signal": 10,
-    "on-click": "/home/yuv/bin/omni-menu",
+    "signal": 7,
+    "on-click": "/home/yuv/bin/overseer menu",
     "tooltip": true
   },
   "custom/ai-mic": {
