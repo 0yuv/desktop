@@ -16,6 +16,13 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Display flicker mitigation (HP 14-em0xxx, Radeon 610M / eDP panel):
+  # - dcdebugmask=0x10: disable PSR v1 + PSR-SU (static-frame panel refresh
+  #   that causes flicker/pulsing on many AMD laptops).
+  # - abmlevel=0: disable Adaptive Backlight Modulation, which pumps the
+  #   backlight level with content and is most visible at low brightness.
+  boot.kernelParams = [ "amdgpu.dcdebugmask=0x10" "amdgpu.abmlevel=0" ];
+
   networking.hostName = "yos";
 
   networking.networkmanager.enable = true;

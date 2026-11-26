@@ -71,8 +71,13 @@ enable_powersave() {
     done
   fi
 
-  # Dim screen
-  set_brightness "1"
+  # Dim screen through `bright` so the panel stays above its low-PWM
+  # flicker floor (raw 1/255 causes heavy flicker).
+  if command -v bright >/dev/null 2>&1; then
+    bright --no-osd 10% || true
+  else
+    set_brightness "64"
+  fi
 
   # Disable Bluetooth radio via bluetoothctl
   if command -v bluetoothctl >/dev/null 2>&1; then
@@ -112,8 +117,12 @@ disable_powersave() {
     done
   fi
 
-  # Restore brightness
-  set_brightness "128"
+  # Restore brightness (also clears any software gamma dimming)
+  if command -v bright >/dev/null 2>&1; then
+    bright --no-osd 50% || true
+  else
+    set_brightness "128"
+  fi
 
   # Re-enable Bluetooth
   if command -v bluetoothctl >/dev/null 2>&1; then
