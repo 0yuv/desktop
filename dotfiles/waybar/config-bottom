@@ -5,7 +5,16 @@
   "spacing": 8,
   "modules-left": ["custom/overseer"],
   "modules-center": ["custom/ai-mic"],
-  "modules-right": ["custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview"],
+  "modules-right": ["custom/rec", "custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview"],
+  "custom/rec": {
+    "exec": "/home/yuv/bin/rec preview",
+    "return-type": "json",
+    "interval": 1,
+    "signal": 11,
+    "on-click": "/home/yuv/bin/rec toggle",
+    "on-click-right": "/home/yuv/bin/rec menu",
+    "tooltip": true
+  },
   "custom/overseer": {
     "exec": "/home/yuv/bin/overseer-preview",
     "return-type": "json",

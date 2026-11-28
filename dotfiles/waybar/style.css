@@ -76,6 +76,7 @@ window#waybar-bottom {
 #custom-vault,
 #custom-notif-preview,
 #custom-ai-mic,
+#custom-rec,
 #custom-music,
 #custom-idle,
 #custom-nightlight,
@@ -115,6 +116,7 @@ window#waybar-bottom {
 #custom-vault:hover,
 #custom-notif-preview:hover,
 #custom-ai-mic:hover,
+#custom-rec:hover,
 #custom-music:hover,
 #custom-idle:hover,
 #custom-nightlight:hover,
@@ -148,6 +150,7 @@ window#waybar-bottom {
 #custom-notif-preview.dnd,
 #custom-ai-mic.idle,
 #custom-ai-mic.disabled,
+#custom-rec.off,
 #custom-music.empty,
 #custom-idle.off,
 #custom-nightlight.off {
@@ -156,6 +159,7 @@ window#waybar-bottom {
 
 #custom-notif-preview.has-notifs,
 #custom-ai-mic.recording,
+#custom-rec.on,
 #custom-music.playing,
 #custom-idle.on,
 #custom-nightlight.on {
@@ -163,6 +167,7 @@ window#waybar-bottom {
 }
 
 #custom-ai-mic.recording,
+#custom-rec.on,
 #custom-music.playing,
 #custom-idle.on,
 #custom-nightlight.on {
