@@ -2,7 +2,7 @@
 # Lightweight Wayland screen recorder on wf-recorder (no daemon, no GUI).
 # Uses the compositor's own screencopy path with VAAPI H.264 encode and
 # optional PipeWire audio, instead of a heavyweight OBS-style stack.
-# Usage: rec [toggle|start|stop|status] [fullscreen|smart|region|windows] [none|mic|system]
+# Usage: rec [toggle|start|stop|status|preview|menu] [fullscreen|smart|region|windows] [none|mic|system]
 #
 #   rec                          toggle: start fullscreen / stop
 #   rec start                    fullscreen, no audio
@@ -11,6 +11,8 @@
 #   rec start fullscreen system  include desktop audio (sink monitor)
 #   rec stop                     stop and finalize the file
 #   rec status                   "idle" or "recording MM:SS <file>"
+#   rec preview                  Waybar JSON for the bottom-bar button
+#   rec menu                     wofi menu of recording actions
 #
 # Output: /home/yuv/temp/recording_<timestamp>.mp4
 # Feedback: hyprctl notify, so routine capture stays out of notification history.
@@ -25,7 +27,7 @@ STATE_FILE="$RUNTIME/yuv-rec.json"
 
 QP=26
 
-USAGE='Usage: rec [toggle|start|stop|status] [fullscreen|smart|region|windows] [none|mic|system]'
+USAGE='Usage: rec [toggle|start|stop|status|preview|menu] [fullscreen|smart|region|windows] [none|mic|system]'
 
 notify() {
   hyprctl notify -1 3000 "rgb(eeeeee)" "$1" >/dev/null 2>&1 || true
@@ -143,13 +145,16 @@ start() {
   if ! kill -0 "$pid" 2>/dev/null; then
     cleanup_state
     notify "Recording failed to start"
+    poke_bar
     exit 1
   fi
+  poke_bar
 }
 
 stop() {
   if ! is_recording; then
     cleanup_state
+    poke_bar
     notify "Not recording"
     exit 0
   fi
@@ -172,6 +177,7 @@ stop() {
   fi
 
   cleanup_state
+  poke_bar
 
   if [[ -n $file && -s $file ]]; then
     notify "Saved $(basename "$file")"
@@ -191,6 +197,45 @@ status() {
   printf 'recording %02d:%02d %s\n' $((secs / 60)) $((secs % 60)) "$file"
 }
 
+# Poke the bottom Waybar so the recording indicator updates immediately.
+poke_bar() {
+  pkill -RTMIN+11 waybar 2>/dev/null || true
+}
+
+preview() {
+  if ! is_recording; then
+    printf '%s\n' '{"text":"rec off","tooltip":"Not recording\nleft: start/stop\nright: menu","class":"off"}'
+    return
+  fi
+
+  local secs file audio clock name tip
+  secs="$(elapsed)"
+  file="$(jq -r '.file // empty' "$STATE_FILE" 2>/dev/null || true)"
+  audio="$(jq -r '.audio // "none"' "$STATE_FILE" 2>/dev/null || echo none)"
+  clock="$(printf '%02d:%02d' $((secs / 60)) $((secs % 60)))"
+  name="${file##*/}"
+  tip="$(printf 'Recording %s\n%s\naudio: %s\nleft: stop\nright: menu' \
+    "$clock" "${name:-unknown}" "$audio")"
+  jq -cn --arg text "rec $clock" --arg tooltip "$tip" \
+    '{text:$text, tooltip:$tooltip, class:"on"}'
+}
+
+menu() {
+  local choice
+  choice="$(printf 'start fullscreen\nstart fullscreen + mic\nstart fullscreen + system audio\nstart region\nstart region + mic\nstop\nopen recordings folder' |
+    wofi --dmenu --prompt 'rec:' --lines 7)" || exit 0
+
+  case "$choice" in
+  "start fullscreen") start fullscreen none ;;
+  "start fullscreen + mic") start fullscreen mic ;;
+  "start fullscreen + system audio") start fullscreen system ;;
+  "start region") start region none ;;
+  "start region + mic") start region mic ;;
+  "stop") stop ;;
+  "open recordings folder") xdg-open "$SAVE_DIR" >/dev/null 2>&1 & ;;
+  esac
+}
+
 case "${1:-toggle}" in
 toggle)
   if is_recording; then stop; else start fullscreen none; fi
@@ -198,6 +243,8 @@ toggle)
 start) start "${2:-fullscreen}" "${3:-none}" ;;
 stop) stop ;;
 status) status ;;
+preview) preview ;;
+menu) menu ;;
 *)
   echo "$USAGE" >&2
   exit 1

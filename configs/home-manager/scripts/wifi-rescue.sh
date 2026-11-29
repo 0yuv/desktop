@@ -4,9 +4,13 @@
 # Symptoms it fixes: nmtui shows only "back", no wireless menu; `nmcli` has no
 # wifi device; the card is missing from `lspci` after an rtw89 firmware hang.
 #
-# Escalates least -> most invasive and never reboots on its own. If the card is
-# completely absent from PCI after every stage, only a full power-off (power
-# drain) can bring it back, and the script tells you exactly how.
+# Root cause: the card falls into PCIe D3hot/D3cold, a state below the driver
+# where the crystal/firmware never come back. Reloading the module or a plain
+# PCI rescan often does nothing from there. This script first blocks D3cold on
+# the card and its parent port (so it doesn't happen again), then escalates
+# least -> most invasive to recover a card that is already wedged. It never
+# reboots on its own. The persistent fix lives in configuration.nix (udev rule
+# + pcie_port_pm=off + rtw89 module options); this is the on-demand recovery.
 
 set -uo pipefail
 
@@ -15,7 +19,7 @@ TAG=wifi-rescue
 
 say()    { printf '%s\n' "$*"; printf '%s\n' "$*" | logger -t "$TAG" 2>/dev/null || true; }
 section(){ printf '\n== %s ==\n' "$*"; }
-usage()  { printf 'usage: %s [--status]\n  (no args)  run recovery\n  --status   print Wi-Fi state only\n' "$(basename "$0")"; }
+usage()  { printf 'usage: %s [--status | --harden [--no-reload]]\n  (no args)        run recovery\n  --status         print Wi-Fi state only\n  --harden         apply full protection to a healthy card now (D3cold block,\n                   parent-port PM off, driver reload) without a reboot\n  --no-reload      with --harden: skip the driver reload (no wifi blip)\n' "$(basename "$0")"; }
 
 # --- discovery -------------------------------------------------------------
 wlan_dev() {
@@ -40,6 +44,30 @@ wifi_pci() {
   return 0
 }
 
+# The card's immediate parent (root port or bridge). D3cold is negotiated for
+# the whole port subtree, so the block has to cover the parent too.
+wifi_parent() {
+  local d p
+  for d in $(wifi_pci); do
+    p=$(dirname "$(readlink -f "/sys/bus/pci/devices/$d")")
+    [ -f "$p/vendor" ] && basename "$p"
+    return 0
+  done
+  return 1
+}
+
+# Set d3cold_allowed=0 on the card and its parent. This is per-boot state that
+# resets on every enumeration, so it must be re-applied each time.
+block_d3cold() {
+  local d
+  for d in $(wifi_pci) $(wifi_parent); do
+    [ -n "$d" ] || continue
+    [ -e "/sys/bus/pci/devices/$d/d3cold_allowed" ] || continue
+    echo 0 > "/sys/bus/pci/devices/$d/d3cold_allowed" 2>/dev/null \
+      && say "Blocked D3cold on $d" || true
+  done
+}
+
 nm_wifi_connected() {
   nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null \
     | awk -F: '$2=="wifi" && $3 ~ /^connected/{f=1} END{exit f?0:1}'
@@ -58,13 +86,81 @@ print_status() {
   say "default route  : $(ip route show default 2>/dev/null | head -n1 || true)"
 }
 
+# --- session hardening -----------------------------------------------------
+# Apply the full protection to a currently-healthy card, no reboot required:
+# block D3cold on the card + parent, take the parent port out of runtime PM
+# for this session, and reload the driver so disable_ps_mode + the btusb
+# softdeps take effect. (pcie_port_pm=off itself is boot-time only.)
+harden() {
+  local p m unloaded=0
+  section "Hardening RTL8852BE (no reboot)"
+  if [ -z "$(wifi_pci)" ]; then
+    say "Card is not on the PCI bus; nothing to harden. Reboot to re-enumerate."
+    return 1
+  fi
+  block_d3cold
+
+  # Session stand-in for pcie_port_pm=off: the parent port runtime-suspending
+  # its subtree is what produced "D3hot to D0, device inaccessible".
+  for p in $(wifi_parent); do
+    [ -n "$p" ] || continue
+    echo on > "/sys/bus/pci/devices/$p/power/control" 2>/dev/null \
+      && say "Parent port $p runtime PM disabled (this session)"
+  done
+
+  if [ "$NO_RELOAD" -eq 0 ]; then
+    section "Reloading rtw89 driver (wifi blips ~15-30s)"
+    for m in rtw89_8852be rtw89_8852b rtw89_8852b_common rtw89_pci rtw89_core; do
+      [ -d "/sys/module/$m" ] || continue
+      if modprobe -q -r "$m" 2>/dev/null; then
+        unloaded=1
+      else
+        say "Could not unload $m (in use) — reboot will apply the driver options."
+        break
+      fi
+    done
+    if [ "$unloaded" -eq 1 ] && [ ! -d /sys/module/rtw89_8852be ]; then
+      modprobe rtw89_8852be 2>/dev/null || say "modprobe failed; a reboot is needed."
+      sleep 2
+    fi
+    block_d3cold
+    nmcli radio wifi on 2>/dev/null || true
+    say "Waiting for reconnection..."
+    for _ in $(seq 1 30); do nm_wifi_connected && break; sleep 1; done
+  fi
+
+  section "Hardening result"
+  p=$(wifi_parent)
+  say "d3cold card    : $(cat "/sys/bus/pci/devices/$(wifi_pci | head -n1)/d3cold_allowed" 2>/dev/null || echo n/a)  (want 0)"
+  say "d3cold parent  : $(cat "/sys/bus/pci/devices/$p/d3cold_allowed" 2>/dev/null || echo n/a)  (want 0)"
+  say "parent PM      : $(cat "/sys/bus/pci/devices/$p/power/control" 2>/dev/null || echo n/a)  (want on)"
+  say "disable_ps_mode: $(cat /sys/module/rtw89_core/parameters/disable_ps_mode 2>/dev/null || echo n/a)  (want Y)"
+  nm_wifi_connected && say "Wi-Fi is up." \
+    || say "Wi-Fi not connected yet — NetworkManager will reconnect when it sees the device."
+  say "Note: pcie_port_pm=off itself only takes effect after your next reboot."
+}
+
 # --- args ------------------------------------------------------------------
-case "${1:-}" in
-  -h|--help) usage; exit 0 ;;
-  --status)  section "Wi-Fi status"; print_status; nm_wifi_connected; exit $? ;;
-  "")        ;;
-  *)         usage; exit 2 ;;
-esac
+HARDEN=0
+NO_RELOAD=0
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)    usage; exit 0 ;;
+    --status)     section "Wi-Fi status"; print_status; nm_wifi_connected; exit $? ;;
+    --harden)     HARDEN=1 ;;
+    --no-reload)  NO_RELOAD=1 ;;
+    *)            usage; exit 2 ;;
+  esac
+done
+
+# Hardening targets a HEALTHY card, so it runs even when already connected.
+if [ "$HARDEN" -eq 1 ]; then
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$SELF" "$@"
+  fi
+  harden
+  exit $?
+fi
 
 # Fast path: nothing to do (checked unprivileged so no password is needed).
 if nm_wifi_connected; then
@@ -86,6 +182,10 @@ if nm_wifi_connected; then
   say "Wi-Fi came up on its own — nothing to do."
   exit 0
 fi
+
+# --- stage 0: prevent the D3cold death from recurring ---------------------
+section "Stage 0: block D3cold on card + parent"
+block_d3cold
 
 # --- stage 1: radio / rfkill ----------------------------------------------
 section "Stage 1: unblock radio"
@@ -115,13 +215,15 @@ if [ -n "$(wifi_pci)" ]; then
     echo 1 > "/sys/bus/pci/devices/$dev/remove" 2>/dev/null || true
   done
   sleep 2
-  for m in rtw89_8852be rtw89_8852bt rtw89_8852b_common rtw89_pci rtw89_core; do
+  for m in rtw89_8852be rtw89_8852b rtw89_8852b_common rtw89_pci rtw89_core; do
     modprobe -r "$m" 2>/dev/null || true
   done
   echo 1 > /sys/bus/pci/rescan 2>/dev/null || true
   sleep 2
   modprobe rtw89_8852be 2>/dev/null || true
   sleep 2
+  # Re-enumeration reset d3cold_allowed to 1; block it again right away.
+  block_d3cold
   nmcli radio wifi on 2>/dev/null || true
 else
   say "No controller on the bus; skipping driver rebind."
