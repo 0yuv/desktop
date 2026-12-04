@@ -188,10 +188,12 @@
 
   # Seed the mutable live wallpaper once. hyprpaper points at current.jpg so
   # future `wallpaper <image>` calls persist across logins without rebuilding.
+  # No wallpaper is shipped with this repo; drop one at the seed path or call
+  # `wallpaper <image>` after the first login.
   home.activation.seedWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "$HOME/.local/share/wallpapers"
     if [ ! -e "$HOME/.local/share/wallpapers/current.jpg" ]; then
-      install -m 644 "${./dotfiles/hypr/wallpapers/tony-stark.jpg}" "$HOME/.local/share/wallpapers/current.jpg"
+      echo "No seed wallpaper; run: wallpaper <image>" >&2
     fi
   '';
 
