@@ -172,6 +172,12 @@
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer-preview";
     };
 
+    # yana: headless Command Code task runner (dev source in ~/dev/yana,
+    # git-backed). Hermes calls this over WhatsApp to build projects.
+    "bin/cctask" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/cctask";
+    };
+
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ./scripts/backup-sequence.sh; executable = true; };
 
@@ -235,8 +241,6 @@
 
   # Herald: voice layer over agentic activity (dev source in ~/dev/overseer).
   # Watches the Command Code hook inbox, queues speech through `say`.
-  # TEMPORARILY DISABLED — uncomment to re-enable the overseer daemon.
-  /*
   systemd.user.services."overseer" = {
     Unit = {
       Description = "Herald: voice layer over agentic activity";
@@ -254,7 +258,37 @@
       WantedBy = [ "graphical-session.target" ];
     };
   };
-  */
+
+  # yana: Hermes Agent gateway — WhatsApp control that drives Command Code
+  # through ~/bin/cctask. Secrets live outside the store in
+  # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true;
+    workingDirectory = "/home/yuv/dev";
+    environmentFiles = [ "${config.home.homeDirectory}/.config/hermes/env" ];
+    settings = {
+      model = {
+        base_url = "https://openrouter.ai/api/v1";
+        default = "anthropic/claude-sonnet-4";
+      };
+      # Local shell backend; long timeout so builds are not cut off.
+      terminal = { backend = "local"; timeout = 3600; };
+      # Stay silent toward senders outside WHATSAPP_ALLOWED_USERS.
+      whatsapp.unauthorized_dm_behavior = "ignore";
+    };
+  };
+  programs.hermes-agent.enable = true;
+
+  # Link yana's persona and skill from the live dev repo into HERMES_HOME.
+  # Paths are resolved at activation time (pure flake eval cannot read
+  # absolute paths outside the flake source at eval time).
+  home.activation.hermesYana = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
+    h="$HOME/.hermes"
+    mkdir -p "$h/skills/build-with-command-code"
+    ln -sfn /home/yuv/dev/yana/SOUL.md "$h/SOUL.md"
+    ln -sfn /home/yuv/dev/yana/skills/build-with-command-code/SKILL.md "$h/skills/build-with-command-code/SKILL.md"
+  '';
 
   # iPad virtual display: creates the Sunshine headless output at login and
   # moves the named SD workspace onto it, leaving numeric workspaces on eDP-1.

@@ -8,10 +8,12 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # yana: Hermes Agent — WhatsApp-controlled hands that drive Command Code.
+    hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, home-manager, hermes-agent, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -22,7 +24,10 @@
 
         # Specify your home configuration modules here, for example,
         # the path to your home.nix.
-        modules = [ ./home.nix ];
+        modules = [
+          ./home.nix
+          hermes-agent.homeManagerModules.default
+        ];
 
         # Optionally use extraSpecialArgs
         # to pass through arguments to home.nix
