@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, hermesSrc, ... }:
 
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -288,6 +288,14 @@
     mkdir -p "$h/skills/build-with-command-code"
     ln -sfn /home/yuv/dev/yana/SOUL.md "$h/SOUL.md"
     ln -sfn /home/yuv/dev/yana/skills/build-with-command-code/SKILL.md "$h/skills/build-with-command-code/SKILL.md"
+    # The Nix package omits the Node WhatsApp bridge; seed the writable mirror
+    # Hermes looks for at HERMES_HOME/scripts/whatsapp-bridge (npm installs
+    # its node_modules there on first start).
+    if [ ! -e "$h/scripts/whatsapp-bridge/bridge.js" ]; then
+      mkdir -p "$h/scripts"
+      cp -r ${hermesSrc}/scripts/whatsapp-bridge "$h/scripts/whatsapp-bridge"
+      chmod -R u+w "$h/scripts/whatsapp-bridge"
+    fi
   '';
 
   # iPad virtual display: creates the Sunshine headless output at login and

@@ -22,6 +22,10 @@
       homeConfigurations."yuv" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 
+        # Expose the Hermes source tree for activation-time helpers (the Nix
+        # package omits the Node WhatsApp bridge script).
+        extraSpecialArgs = { hermesSrc = hermes-agent; };
+
         # Specify your home configuration modules here, for example,
         # the path to your home.nix.
         modules = [
