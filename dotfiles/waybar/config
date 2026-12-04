@@ -1,0 +1,111 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 8,
+  "modules-left": [
+    "custom/lock",
+    "custom/apps",
+    "custom/files",
+    "custom/vault",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [],
+  "modules-right": [
+    "network",
+    "bluetooth",
+    "battery",
+    "pulseaudio",
+    "backlight",
+    "custom/power",
+    "clock"
+  ],
+  "hyprland/workspaces": {
+    "disable-scroll": true,
+    "all-outputs": true,
+    "format": "{name}",
+    "sort-by": "id",
+    "show-special": false,
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "clock": {
+    "format": "{:%H:%M  %a %d %b}",
+    "format-alt": "{:%A, %d %B %Y}",
+    "tooltip-format": "{:%A, %d %B %Y %H:%M}"
+  },
+  "network": {
+    "interval": 5,
+    "format-wifi": "wifi up",
+    "format-ethernet": "eth {ipaddr}",
+    "format-disconnected": "wifi on",
+    "on-click": "foot -e nmtui",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
+    "tooltip-format-disconnected": "Disconnected"
+  },
+  "bluetooth": {
+    "format": "blt on",
+    "format-off": "blt off",
+    "format-no-controller": "blt off",
+    "format-connected": "blt up",
+    "on-click": "foot -e bluetuith",
+    "tooltip-format": "{controller_alias} ({status})",
+    "tooltip-format-connected": "{controller_alias}\n{device_enumerate}"
+  },
+  "battery": {
+    "interval": 30,
+    "format": "bat {capacity}%",
+    "format-charging": "bat {capacity}% +",
+    "format-plugged": "bat {capacity}% +",
+    "format-full": "bat {capacity}%",
+    "tooltip-format": "Battery: {capacity}% ({timeTo})",
+    "states": {
+      "warning": 30,
+      "critical": 15
+    }
+  },
+  "pulseaudio": {
+    "format": "vol {volume}%",
+    "format-muted": "vol mute",
+    "on-click": "vol mute-toggle",
+    "on-scroll-up": "vol raise",
+    "on-scroll-down": "vol lower",
+    "tooltip": false
+  },
+  "backlight": {
+    "format": "brt {percent}%",
+    "on-scroll-up": "bright +5%",
+    "on-scroll-down": "bright 5%-",
+    "tooltip": false
+  },
+  "custom/power": {
+    "format": "power",
+    "on-click": "/home/yuv/bin/power-menu",
+    "tooltip": false
+  },
+  "custom/lock": {
+    "format": "lock",
+    "on-click": "hyprlock",
+    "tooltip": false
+  },
+  "custom/apps": {
+    "format": "apps",
+    "on-click": "if pgrep -x wofi >/dev/null; then pkill -x wofi; else wofi --show drun; fi",
+    "tooltip": false
+  },
+  "custom/files": {
+    "format": "files",
+    "on-click": "foot -e yazi",
+    "tooltip": false
+  },
+  "custom/vault": {
+    "format": "vault",
+    "on-click": "sh -c 'if grep -q \" $HOME/personal \" /proc/mounts; then fusermount -u $HOME/personal; else foot -e gocryptfs $HOME/.vault/personal $HOME/personal; fi'",
+    "tooltip": "Click to mount/unmount the encrypted personal vault"
+  }
+}

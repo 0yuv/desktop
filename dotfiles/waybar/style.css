@@ -1,0 +1,220 @@
+/* Stark Lab — near-black glass, monochrome, square. */
+
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 11px;
+  font-weight: 400;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: rgba(11, 13, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  color: #b0b5bb;
+  box-shadow: none;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+window#waybar-bottom {
+  background-color: rgba(11, 13, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  color: #b0b5bb;
+  box-shadow: none;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#workspaces {
+  margin: 0 4px;
+  padding: 0 2px;
+}
+
+#workspaces button {
+  color: #6f767e;
+  padding: 0 8px;
+  margin: 4px 1px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background-color: transparent;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 10px;
+  box-shadow: none;
+  transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#workspaces button.active {
+  color: #e8eaed;
+  background-color: transparent;
+  border-bottom: 2px solid #e8eaed;
+  box-shadow: none;
+}
+
+#workspaces button:hover {
+  color: #f0f2f5;
+  background-color: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+}
+
+#workspaces button.urgent {
+  color: #ff5c8a;
+  background-color: transparent;
+  border-bottom: 2px solid #ff5c8a;
+}
+
+#clock,
+#network,
+#bluetooth,
+#battery,
+#pulseaudio,
+#backlight,
+#custom-lock,
+#custom-apps,
+#custom-files,
+#custom-vault,
+#custom-notif-preview,
+#custom-ai-mic,
+#custom-rec,
+#custom-music,
+#custom-idle,
+#custom-nightlight,
+#custom-power,
+#custom-omni,
+#custom-overseer {
+  padding: 0 9px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#clock {
+  font-family: "DejaVu Sans Mono", monospace;
+  color: #e8eaed;
+  border-right: none;
+}
+
+#custom-lock,
+#custom-apps,
+#custom-files,
+#custom-vault,
+#custom-omni,
+#custom-overseer {
+  color: #9aa0a6;
+}
+
+#network:hover,
+#bluetooth:hover,
+#battery:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#clock:hover,
+#custom-lock:hover,
+#custom-apps:hover,
+#custom-files:hover,
+#custom-vault:hover,
+#custom-notif-preview:hover,
+#custom-ai-mic:hover,
+#custom-rec:hover,
+#custom-music:hover,
+#custom-idle:hover,
+#custom-nightlight:hover,
+#custom-power:hover,
+#custom-omni:hover,
+#custom-overseer:hover {
+  color: #f0f2f5;
+  background-color: transparent;
+}
+
+#network.disconnected {
+  color: #ff5c8a;
+}
+
+#pulseaudio.muted {
+  color: #5c636b;
+}
+
+#battery.warning {
+  color: #ffd166;
+  border-bottom: 1px solid rgba(255, 209, 102, 0.55);
+}
+
+#battery.critical {
+  color: #ff5c8a;
+  background-color: transparent;
+  border-bottom: 1px solid rgba(255, 92, 138, 0.65);
+}
+
+#custom-notif-preview.empty,
+#custom-notif-preview.dnd,
+#custom-ai-mic.idle,
+#custom-ai-mic.disabled,
+#custom-rec.off,
+#custom-music.empty,
+#custom-idle.off,
+#custom-nightlight.off {
+  color: #5c636b;
+}
+
+#custom-notif-preview.has-notifs,
+#custom-ai-mic.recording,
+#custom-rec.on,
+#custom-music.playing,
+#custom-idle.on,
+#custom-nightlight.on {
+  color: #e8eaed;
+}
+
+#custom-ai-mic.recording,
+#custom-rec.on,
+#custom-music.playing,
+#custom-idle.on,
+#custom-nightlight.on {
+  background-color: transparent;
+  border-bottom: 2px solid #e8eaed;
+  box-shadow: none;
+}
+
+#custom-ai-mic.always-on {
+  border-bottom: 2px solid #5c636b;
+}
+
+#custom-music.paused {
+  color: #9aa0a6;
+}
+
+#custom-omni {
+  color: #6f767e;
+}
+
+/* Herald / overseer: dim when idle, bright when a response waits. */
+#custom-overseer.idle {
+  color: #5c636b;
+}
+
+#custom-overseer.working {
+  color: #9aa0a6;
+}
+
+#custom-overseer.pending {
+  color: #e8eaed;
+  border-bottom: 2px solid #e8eaed;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+#custom-overseer.muted {
+  color: #5c636b;
+  border-bottom: 2px solid #5c636b;
+}
+
+tooltip {
+  background-color: rgba(11, 13, 18, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+}
+
+tooltip label {
+  color: #e8eaed;
+}
