@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # say: on-demand Kokoro TTS (af_heart). No daemon — synth, play, exit.
-# Project lives in ~/dev/say; models + venv in ~/.local/share/kokoro.
+# Project lives in ~/dev/yana/say; models + venv in ~/.local/share/kokoro.
 # Usage: say [options] <text> | echo text | say
 
 set -euo pipefail
@@ -10,7 +10,7 @@ KOKORO_DIR="$HOME/.local/share/kokoro"
 VENV_PY="$KOKORO_DIR/.venv/bin/python"
 
 if [[ ! -x $VENV_PY ]]; then
-  echo "say: venv missing at $VENV_PY (see ~/dev/say/README.md)" >&2
+  echo "say: venv missing at $VENV_PY (see ~/dev/yana/say/README.md)" >&2
   exit 1
 fi
 
@@ -21,4 +21,4 @@ export LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib:${LD_LIBRARY_PAT
 # OMP capped so Brave / terminals / Sunshine stay usable during synth.
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-3}"
 
-exec nice -n 10 nix-shell -p espeak-ng --run "$VENV_PY $HOME/dev/say/say.py $*"
+exec nice -n 10 nix-shell -p espeak-ng --run "$VENV_PY $HOME/dev/yana/say/say.py $*"

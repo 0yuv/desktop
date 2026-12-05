@@ -164,12 +164,12 @@
     };
 
     # Herald / overseer: voice layer over agentic activity (dev source in
-    # ~/dev/overseer, git-backed). Out-of-store symlinks stay live after edits.
+    # ~/dev/yana/overseer, git-backed subtree). Out-of-store symlinks stay live.
     "bin/overseer" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/overseer/overseer";
     };
     "bin/overseer-preview" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/overseer/overseer-preview";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/overseer/overseer-preview";
     };
 
     # yana: headless Command Code task runner (dev source in ~/dev/yana,
@@ -239,7 +239,7 @@
     };
   };
 
-  # Herald: voice layer over agentic activity (dev source in ~/dev/overseer).
+  # Herald: voice layer over agentic activity (dev source in ~/dev/yana/overseer).
   # Watches the Command Code hook inbox, queues speech through `say`.
   systemd.user.services."overseer" = {
     Unit = {
