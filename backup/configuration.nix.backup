@@ -1,0 +1,237 @@
+{ config, pkgs, ... }:
+
+{
+  imports =
+    [ ./hardware-configuration.nix ];
+
+  nixpkgs.overlays = [
+    (final: prev: {
+      brave-origin = (import (builtins.fetchTarball {
+        url = "https://github.com/NixOS/nixpkgs/archive/07e1d92cdc0ed416cfa11ff3ca40d17e61cfba7a.tar.gz";
+        sha256 = "1jxgz2l7qpq16aclvd40bzy7rzkph50wb93mwm2fkh6srr5p6a1x";
+      }) {}).brave-origin;
+    })
+  ];
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  # Cap the number of boot entries so the 1G /boot ESP cannot fill up.
+  boot.loader.systemd-boot.configurationLimit = 10;
+
+  # Display flicker mitigation (HP 14-em0xxx, Radeon 610M / eDP panel):
+  # - dcdebugmask=0x10: disable PSR v1 + PSR-SU (static-frame panel refresh
+  #   that causes flicker/pulsing on many AMD laptops).
+  # - abmlevel=0: disable Adaptive Backlight Modulation, which pumps the
+  #   backlight level with content and is most visible at low brightness.
+  #
+  # Wi-Fi (RTL8852BE) root-cause fix:
+  # - pcie_port_pm=off: stop PCIe ports from runtime-suspending their subtree.
+  #   The card was failing to wake with "Unable to change power state from
+  #   D3hot to D0, device inaccessible"; this removes that transition.
+  # - cfg80211.ieee80211_regdom=IN: set the regulatory domain deterministically
+  #   from boot instead of relying on a beacon hint.
+  boot.kernelParams = [
+    "amdgpu.dcdebugmask=0x10"
+    "amdgpu.abmlevel=0"
+    "pcie_port_pm=off"
+    "cfg80211.ieee80211_regdom=IN"
+  ];
+
+  networking.hostName = "yos";
+
+  networking.networkmanager.enable = true;
+
+  # Realtek RTL8852BE (10ec:b85b): keep the radio out of aggressive power save.
+  networking.networkmanager.wifi.powersave = false;
+
+  # iPad second display via Moonlight. The native module owns the firewall
+  # port offsets (base 47989), uinput/tablet input, the mDNS responder
+  # Moonlight iOS needs for discovery, and a user service tied to
+  # graphical-session.target (activated from hyprland.conf exec-once).
+  services.sunshine = {
+    enable = true;
+    openFirewall = true;
+    autoStart = true;
+  };
+
+  # SSH stays reachable; Sunshine ports come from services.sunshine.openFirewall.
+  networking.firewall.allowedTCPPorts = [ 22 ];
+
+  programs.nix-ld.enable = true;
+
+  programs.hyprland = {
+    enable = true;
+    xwayland.enable = true;
+  };
+
+  # --- Mini Militia (game) support ---
+  # Waydroid emulates Android; loads binder + ashmem kernel drivers needed
+  # for the container to talk to the host GPU/audio/etc.
+  virtualisation.waydroid.enable = true;
+  boot.kernelModules = [ "ashmem_linux" "binder_linux" ];
+
+  # RTL8852BE: the card dies by entering PCIe D3hot/D3cold — a state below the
+  # driver where the crystal and firmware never come back, so a module reload
+  # or PCI rescan only sometimes helps. Disable every power path that puts it
+  # to sleep: driver low-power mode, ASPM L1/L1SS + CLKREQ, and (see the udev
+  # rule below) D3cold on the card and its parent port.
+  boot.extraModprobeConfig = ''
+    options rtw89_core disable_ps_mode=1
+    options rtw89_pci disable_aspm_l1=1 disable_aspm_l1ss=1 disable_clkreq=1
+    softdep rtw89_8852be pre: btusb
+    softdep rtw89_pci pre: btusb
+  '';
+
+  # d3cold_allowed is per-PCI-device state that resets to 1 on every
+  # enumeration, so udev is the only hook early enough to set it each boot.
+  # Match by PCI ID (not bus address, which moves) and also write 0 on the
+  # card's immediate parent port through its sysfs path. This is the core
+  # fix — the ASPM/PS options above alone do not prevent D3hot/D3cold.
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="pci", ATTR{vendor}=="0x10ec", ATTR{device}=="0xb85b", ATTR{d3cold_allowed}="0", RUN+="/bin/sh -c '[ -w /sys%p/../d3cold_allowed ] && echo 0 > /sys%p/../d3cold_allowed || true'"
+  '';
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+  };
+
+  services.udisks2.enable = true;
+
+  # Battery percentage for Waybar/wireplumber and low-battery action on a
+  # laptop; was missing, which produced UPower D-Bus errors at login.
+  services.upower.enable = true;
+
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
+  # Sunshine injects keyboard/mouse/touch from the Moonlight client via uinput.
+  hardware.uinput.enable = true;
+
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 300;
+    priority = 100;
+  };
+
+  swapDevices = [
+    { device = "/swapfile"; size = 8192; priority = 10; }
+  ];
+
+  # Bound the journal so it cannot grow unbounded (was at ~3.9G).
+  services.journald.extraConfig = ''
+    SystemMaxUse=500M
+    RuntimeMaxUse=100M
+  '';
+
+  # Keep the Nix store from growing without limit: weekly GC + optimise.
+  nix.gc.automatic = true;
+  nix.gc.options = "--delete-older-than 14d";
+  nix.optimise.automatic = true;
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  time.timeZone = "Asia/Kolkata";
+
+  i18n.defaultLocale = "en_IN";
+
+  i18n.extraLocaleSettings = {
+    LC_ADDRESS = "en_IN";
+    LC_IDENTIFICATION = "en_IN";
+    LC_MEASUREMENT = "en_IN";
+    LC_MONETARY = "en_IN";
+    LC_NAME = "en_IN";
+    LC_NUMERIC = "en_IN";
+    LC_PAPER = "en_IN";
+    LC_TELEPHONE = "en_IN";
+    LC_TIME = "en_IN";
+  };
+
+  services.xserver.xkb = {
+    layout = "us";
+    variant = "";
+  };
+
+  users.users.yuv = {
+    isNormalUser = true;
+    description = "yuv";
+    extraGroups = [ "networkmanager" "wheel" "video" "audio" "uinput" "avahi" "waydroid" ];
+    packages = with pkgs; [];
+  };
+
+  nixpkgs.config.allowUnfree = true;
+
+  services.openssh = {
+    enable = true;
+    settings.PasswordAuthentication = false;
+  };
+
+  environment.systemPackages = with pkgs; [
+
+        # apps
+        yazi
+        pcmanfm-qt
+        opencode
+        foot
+        brave-origin
+        obsidian
+	vscodium
+
+        # tools
+        git
+        lazygit
+        tmux
+        neovim
+        btop
+        openssh
+        android-tools
+        scrcpy
+        waydroid
+
+        # system
+        udiskie
+        brightnessctl
+        playerctl
+        bluetuith
+        grim
+
+        # desktop
+        hyprlock
+        wofi
+        waybar
+
+        # dev
+        nodejs
+        python3
+        gocryptfs
+
+	python3Packages.huggingface-hub
+
+  ];
+
+  # scaling fix
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
+  };
+
+  services.syncthing = {
+    enable = true;
+    user = "yuv";
+    group = "users";
+    dataDir = "/home/yuv";
+    configDir = "/home/yuv/.config/syncthing";
+    # Open 22000/tcp+udp and 21027/udp so peers can actually reach this node.
+    # Without it the firewall refused inbound sync connections on :22000.
+    openDefaultPorts = true;
+  };
+
+  # dev-isolation: rootless podman + container uid/gid ranges
+  virtualisation.podman.enable = true;
+  virtualisation.containers.enable = true;
+
+  system.stateVersion = "25.11";
+}
