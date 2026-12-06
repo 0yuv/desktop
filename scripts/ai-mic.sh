@@ -8,7 +8,7 @@ STATE=$HOME/.cache/ai-mic-state.json
 WAV=$HOME/.cache/ai-mic.wav
 RECPID_F=$HOME/.cache/ai-mic-rec.pid
 MODEL=$HOME/.local/share/ai-mic/models/ggml-base.en.bin
-LOG=$HOME/.local/share/omni/ai-mic.jsonl
+LOG=$HOME/.local/share/yore/ai-mic.jsonl
 
 init_state() {
   [ -f "$STATE" ] || echo '{"mode":"stt","recording":false,"always_on":false}' > "$STATE"
@@ -98,7 +98,7 @@ route() {
         echo "ai-mic [herald]: $txt" >&2
         /home/yuv/bin/overseer voice "$txt"
       else
-        ans="$(/home/yuv/bin/omni ask "$txt")"
+        ans="$(/home/yuv/bin/yore ask "$txt")"
         echo "ai-mic [agent]: $txt -> $ans" >&2
         printf '%s' "$ans" | /home/yuv/bin/say
       fi ;;

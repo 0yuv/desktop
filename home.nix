@@ -135,13 +135,13 @@
     "bin/obsidian" = { source = ./scripts/obsidian.sh; executable = true; };
     "bin/opencode-v1-wrapper" = { source = ./scripts/opencode-v1-wrapper.sh; executable = true; };
 
-    # Omni observer: tiered watcher + CLI + wofi menu + waybar status.
-    "bin/omni-watch" = { source = ./scripts/omni-watch.py; executable = true; };
-    "bin/omni" = { source = ./scripts/omni.py; executable = true; };
-    "bin/omni-menu" = { source = ./scripts/omni-menu.sh; executable = true; };
-    "bin/omni-status-preview" = { source = ./scripts/omni-status-preview.sh; executable = true; };
-    "bin/omni-dash" = { source = ./scripts/omni-dash.py; executable = true; };
-    "bin/omni-dash-open" = { source = ./scripts/omni-dash-open.sh; executable = true; };
+    # Yore observer: tiered watcher + CLI + wofi menu + dashboard.
+    "bin/yore-watch" = { source = ./scripts/yore-watch.py; executable = true; };
+    "bin/yore" = { source = ./scripts/yore.py; executable = true; };
+    "bin/yore-menu" = { source = ./scripts/yore-menu.sh; executable = true; };
+    "bin/yore-status-preview" = { source = ./scripts/yore-status-preview.sh; executable = true; };
+    "bin/yore-dash" = { source = ./scripts/yore-dash.py; executable = true; };
+    "bin/yore-dash-open" = { source = ./scripts/yore-dash-open.sh; executable = true; };
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
@@ -463,7 +463,7 @@
 
   systemd.user.services."waybar-bottom" = {
     Unit = {
-      Description = "Waybar bottom bar (omni/music/idle/night/notif/mic)";
+      Description = "Waybar bottom bar (music/idle/night/notif/mic)";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
