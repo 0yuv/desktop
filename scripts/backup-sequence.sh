@@ -3,7 +3,7 @@
 # remotes. Never touches ~/syncthing or ~/dev/commits (standing user rules).
 set -uo pipefail
 
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 LOG_DIR="$HOME/.local/share/backup-sequence"
 LOG="$LOG_DIR/last-run.log"
 mkdir -p "$LOG_DIR"

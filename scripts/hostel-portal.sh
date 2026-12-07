@@ -4,7 +4,7 @@
 # Username-agnostic: `hostel-portal <username>` overrides the default user,
 # same password is reused. Manual source — managed via home.nix `bin/hostel-portal`.
 set -u
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 PORTAL="http://172.20.28.1:8002"
 ZONE="hostelzone"
 CREDS="$HOME/.config/hostel-portal/credentials"

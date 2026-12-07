@@ -3,7 +3,7 @@
 # Usage: wallpaper <image> [raw]
 #   raw  skip the dim/blur/tint treatment (plain 1920x1080 cover crop)
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 src=${1:-}
 if [[ -z $src || ! -f $src ]]; then

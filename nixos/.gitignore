@@ -1,6 +1,0 @@
-result
-.direnv
-*.swp
-
-# Personal images are not published; provide your own.
-dotfiles/hypr/wallpapers/

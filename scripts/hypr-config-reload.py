@@ -7,12 +7,13 @@ amount of state we need instead, and only invoke ipad-display when it drifted.
 """
 
 import json
+import os
 import re
 import subprocess
 import time
 
 HYPRCTL = "/run/current-system/sw/bin/hyprctl"
-ENSURE = "/home/yuv/bin/ipad-display"
+ENSURE = os.path.expanduser("~/bin/ipad-display")
 
 
 def expected_mode():

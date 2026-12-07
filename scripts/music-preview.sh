@@ -3,7 +3,7 @@
 # Click toggles play/pause, scroll changes track.
 
 set -u
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 python3 - <<'EOF'
 import html

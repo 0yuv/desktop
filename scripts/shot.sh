@@ -5,11 +5,11 @@
 # Usage: shot [smart|region|windows|fullscreen] [copy|save]
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 MODE="${1:-smart}"
 ACTION="${2:-copy}"
-SAVE_DIR="/home/yuv/temp"
+SAVE_DIR="$HOME/temp"
 
 case "$MODE" in smart | region | windows | fullscreen) ;; *)
   echo "Usage: shot [smart|region|windows|fullscreen] [copy|save]" >&2
@@ -26,7 +26,7 @@ mkdir -p "$SAVE_DIR"
 
 GEO=""
 if [[ $MODE != fullscreen ]]; then
-  GEO="$(/home/yuv/bin/shot-region "$MODE")" || exit 1
+  GEO="$($HOME/bin/shot-region "$MODE")" || exit 1
 fi
 
 GRIM_ARGS=()

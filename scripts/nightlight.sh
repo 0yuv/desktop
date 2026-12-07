@@ -6,7 +6,7 @@
 # Usage: nightlight [toggle|--status]
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 ON_TEMP=4000
 OFF_TEMP=6500

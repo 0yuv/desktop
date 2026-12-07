@@ -25,7 +25,7 @@ while true; do
     TXT=$(cat "$TYPE_F")
     : > "$TYPE_F"
     if [ -n "$TXT" ]; then
-      printf '%s' "$TXT" | /home/yuv/.nix-profile/bin/wtype -
+      printf '%s' "$TXT" | $HOME/.nix-profile/bin/wtype -
     fi
   fi
 

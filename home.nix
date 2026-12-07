@@ -1,5 +1,11 @@
 { config, pkgs, lib, hermesSrc, ... }:
 
+let
+  # Single source of truth for absolute paths. Everything below interpolates
+  # this instead of hardcoding a user directory, so the config installs for a
+  # different username unchanged.
+  home = config.home.homeDirectory;
+in
 {
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
@@ -138,37 +144,37 @@
     # ~/dev/yore, so the repo is the single source of truth and edits apply on
     # the next run without a rebuild. Layers: senses (root), voice, speech, hands.
     "bin/yore-watch" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-watch.py";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-watch.py";
     };
     "bin/yore" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore";
     };
     "bin/yore-menu" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-menu.sh";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-menu.sh";
     };
     "bin/yore-tui" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-tui.sh";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-tui.sh";
     };
     "bin/yore-status-preview" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-status-preview.sh";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-status-preview.sh";
     };
     "bin/yore-dash" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-dash.py";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-dash.py";
     };
     "bin/yore-dash-open" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-dash-open.sh";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/yore-dash-open.sh";
     };
     "bin/yore-voice" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/voice/yore-voice";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/voice/yore-voice";
     };
     "bin/yore-voice-preview" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/voice/yore-voice-preview";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/voice/yore-voice-preview";
     };
     "bin/yore-say" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/speech/yore-say";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/speech/yore-say";
     };
     "bin/yore-hands" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/hands/yore-hands";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/yore/hands/yore-hands";
     };
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
@@ -182,13 +188,13 @@
     # Out-of-store symlinks keep the dev files live without copying them into the
     # Nix store; editing them does not require a rebuild (restart the service).
     "bin/battery-monitor" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/monitor.py";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/monitor.py";
     };
     "bin/battery-monitor-dash" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/dashboard.py";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/dashboard.py";
     };
     "bin/battery-report" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/report.py";
     };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
@@ -243,7 +249,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/hostel-portal";
+      ExecStart = "${home}/bin/hostel-portal";
       Restart = "always";
       RestartSec = 5;
     };
@@ -263,7 +269,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/yore-voice daemon";
+      ExecStart = "${home}/bin/yore-voice daemon";
       Restart = "always";
       RestartSec = 3;
       Nice = 5;
@@ -285,7 +291,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/yore-watch";
+      ExecStart = "${home}/bin/yore-watch";
       Restart = "always";
       RestartSec = 5;
       Nice = 10;
@@ -298,7 +304,7 @@
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
-    workingDirectory = "/home/yuv/dev";
+    workingDirectory = "${home}/dev";
     environmentFiles = [ "${config.home.homeDirectory}/.config/hermes/env" ];
     settings = {
       model = {
@@ -319,8 +325,8 @@
   home.activation.hermesYana = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
     h="$HOME/.hermes"
     mkdir -p "$h/skills/build-with-command-code"
-    ln -sfn /home/yuv/dev/yana/SOUL.md "$h/SOUL.md"
-    ln -sfn /home/yuv/dev/yana/skills/build-with-command-code/SKILL.md "$h/skills/build-with-command-code/SKILL.md"
+    ln -sfn ${home}/dev/yana/SOUL.md "$h/SOUL.md"
+    ln -sfn ${home}/dev/yana/skills/build-with-command-code/SKILL.md "$h/skills/build-with-command-code/SKILL.md"
     # The Nix package omits the Node WhatsApp bridge; seed the writable mirror
     # Hermes looks for at HERMES_HOME/scripts/whatsapp-bridge (npm installs
     # its node_modules there on first start).
@@ -341,7 +347,7 @@
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "/home/yuv/bin/ipad-display ensure";
+      ExecStart = "${home}/bin/ipad-display ensure";
       RemainAfterExit = true;
     };
     Install = {
@@ -379,7 +385,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/hypr-config-reload";
+      ExecStart = "${home}/bin/hypr-config-reload";
       Restart = "always";
       RestartSec = 2;
     };
@@ -397,7 +403,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/battery-monitor";
+      ExecStart = "${home}/bin/battery-monitor";
       Restart = "always";
       RestartSec = 5;
       Nice = 10;
@@ -415,7 +421,7 @@
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/battery-monitor-dash";
+      ExecStart = "${home}/bin/battery-monitor-dash";
       Restart = "always";
       RestartSec = 5;
       Nice = 10;
@@ -432,7 +438,7 @@
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "/home/yuv/bin/backup-sequence";
+      ExecStart = "${home}/bin/backup-sequence";
       Nice = 10;
     };
   };
@@ -458,7 +464,7 @@
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "/home/yuv/bin/battery-report --write";
+      ExecStart = "${home}/bin/battery-report --write";
       Nice = 10;
     };
   };
@@ -537,8 +543,8 @@
   # XWayland+0.8 DSF for a 1.0 effective scale) shadow the system binaries.
   # Also add npm-global bin so globally installed npm CLIs (command-code, freebuff, manicode) resolve.
   home.sessionPath = [
-    "/home/yuv/bin"
-    "/home/yuv/.npm-global/bin"
+    "${home}/bin"
+    "${home}/.npm-global/bin"
   ];
 
   # Let Home Manager install and manage itself.

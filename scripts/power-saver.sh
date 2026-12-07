@@ -4,8 +4,8 @@
 
 set -euo pipefail
 
-POWER_STATE_FILE="/home/yuv/.local/state/power-saver"
-CHUCKLE_FILE="/home/yuv/.local/state/power-saver-state"
+POWER_STATE_FILE="$HOME/.local/state/power-saver"
+CHUCKLE_FILE="$HOME/.local/state/power-saver-state"
 
 get_cpu_governor() {
   cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "unknown"

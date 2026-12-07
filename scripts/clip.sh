@@ -5,7 +5,7 @@
 # Usage: clip-save | clip-menu
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 HIST="$HOME/.local/state/hypr/clip-history"
 mkdir -p "$(dirname "$HIST")"

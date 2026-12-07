@@ -6,7 +6,7 @@
 # Usage: opacity-toggle
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 addr=$(hyprctl activewindow -j | jq -r '.address // empty')
 [[ -n $addr ]] || exit 0

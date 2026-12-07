@@ -14,13 +14,13 @@
 #   rec preview                  Waybar JSON for the bottom-bar button
 #   rec menu                     wofi menu of recording actions
 #
-# Output: /home/yuv/temp/recording_<timestamp>.mp4
+# Output: $HOME/temp/recording_<timestamp>.mp4
 # Feedback: hyprctl notify, so routine capture stays out of notification history.
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
-SAVE_DIR="/home/yuv/temp"
+SAVE_DIR="$HOME/temp"
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
 PID_FILE="$RUNTIME/yuv-rec.pid"
 STATE_FILE="$RUNTIME/yuv-rec.json"
@@ -80,7 +80,7 @@ start() {
     ;;
   smart | region | windows)
     local picked
-    picked="$(/home/yuv/bin/shot-region "$mode")" || exit 0
+    picked="$($HOME/bin/shot-region "$mode")" || exit 0
     [[ -z $picked ]] && exit 0
     geo=(-g "$picked")
     ;;

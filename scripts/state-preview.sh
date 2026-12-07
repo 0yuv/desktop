@@ -5,7 +5,7 @@
 # Usage: state-preview idle | state-preview nightlight
 
 set -u
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 case "${1:-}" in
 idle)

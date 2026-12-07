@@ -12,7 +12,7 @@
 #   fullscreen      the focused monitor, no interaction
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 FULLSCREEN_MARKER="${XDG_RUNTIME_DIR:-/tmp}/yuv-shot-region-fullscreen"
 WINDOW_MARKER="${XDG_RUNTIME_DIR:-/tmp}/yuv-shot-region-window"

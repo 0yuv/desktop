@@ -7,7 +7,7 @@
 # Usage: vol <raise|lower|mute-toggle|+N|-N>
 
 set -euo pipefail
-export PATH="/home/yuv/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 action="${1:-}"
 

@@ -92,15 +92,15 @@ route() {
   [ -z "$txt" ] && return 0
   log_event transcript "$txt"
   case "$mode" in
-    stt) printf '%s' "$txt" | /home/yuv/.nix-profile/bin/wtype - ;;
+    stt) printf '%s' "$txt" | $HOME/.nix-profile/bin/wtype - ;;
     agent)
-      if [ "$(/home/yuv/bin/overseer pending-count 2>/dev/null || echo 0)" -gt 0 ]; then
-        echo "ai-mic [herald]: $txt" >&2
-        /home/yuv/bin/overseer voice "$txt"
+      if [ "$($HOME/bin/yore-voice pending-count 2>/dev/null || echo 0)" -gt 0 ]; then
+        echo "ai-mic [voice]: $txt" >&2
+        $HOME/bin/yore-voice voice "$txt"
       else
-        ans="$(/home/yuv/bin/yore ask "$txt")"
+        ans="$($HOME/bin/yore ask "$txt")"
         echo "ai-mic [agent]: $txt -> $ans" >&2
-        printf '%s' "$ans" | /home/yuv/bin/yore-say
+        printf '%s' "$ans" | $HOME/bin/yore-say
       fi ;;
     computer-use) echo "ai-mic [computer-use stub]: $txt" >&2 ;;
   esac
