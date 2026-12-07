@@ -21,6 +21,7 @@
     "interval": 10,
     "signal": 7,
     "on-click": "/home/yuv/bin/yore-voice menu",
+    "on-click-right": "/home/yuv/bin/yore-voice toggle",
     "tooltip": true
   },
   "custom/ai-mic": {
