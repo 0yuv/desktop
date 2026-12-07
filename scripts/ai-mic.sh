@@ -100,7 +100,7 @@ route() {
       else
         ans="$(/home/yuv/bin/yore ask "$txt")"
         echo "ai-mic [agent]: $txt -> $ans" >&2
-        printf '%s' "$ans" | /home/yuv/bin/say
+        printf '%s' "$ans" | /home/yuv/bin/yore-say
       fi ;;
     computer-use) echo "ai-mic [computer-use stub]: $txt" >&2 ;;
   esac

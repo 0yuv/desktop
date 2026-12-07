@@ -81,8 +81,7 @@ window#waybar-bottom {
 #custom-idle,
 #custom-nightlight,
 #custom-power,
-#custom-omni,
-#custom-overseer {
+#custom-yore-voice {
   padding: 0 9px;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 0;
@@ -99,8 +98,7 @@ window#waybar-bottom {
 #custom-apps,
 #custom-files,
 #custom-vault,
-#custom-omni,
-#custom-overseer {
+#custom-yore-voice {
   color: #9aa0a6;
 }
 
@@ -121,8 +119,8 @@ window#waybar-bottom {
 #custom-idle:hover,
 #custom-nightlight:hover,
 #custom-power:hover,
-#custom-omni:hover,
-#custom-overseer:hover {
+
+#custom-yore-voice:hover {
   color: #f0f2f5;
   background-color: transparent;
 }
@@ -184,27 +182,23 @@ window#waybar-bottom {
   color: #9aa0a6;
 }
 
-#custom-omni {
-  color: #6f767e;
-}
-
-/* Herald / overseer: dim when idle, bright when a response waits. */
-#custom-overseer.idle {
+/* yore voice: dim when idle, bright when a response waits. */
+#custom-yore-voice.idle {
   color: #5c636b;
 }
 
-#custom-overseer.working {
+#custom-yore-voice.working {
   color: #9aa0a6;
 }
 
-#custom-overseer.pending {
+#custom-yore-voice.pending {
   color: #e8eaed;
   border-bottom: 2px solid #e8eaed;
   background-color: transparent;
   box-shadow: none;
 }
 
-#custom-overseer.muted {
+#custom-yore-voice.muted {
   color: #5c636b;
   border-bottom: 2px solid #5c636b;
 }

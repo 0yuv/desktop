@@ -3,7 +3,7 @@
   "position": "bottom",
   "height": 28,
   "spacing": 8,
-  "modules-left": ["custom/overseer"],
+  "modules-left": ["custom/yore-voice"],
   "modules-center": ["custom/ai-mic"],
   "modules-right": ["custom/rec", "custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview"],
   "custom/rec": {
@@ -15,12 +15,12 @@
     "on-click-right": "/home/yuv/bin/rec menu",
     "tooltip": true
   },
-  "custom/overseer": {
-    "exec": "/home/yuv/bin/overseer-preview",
+  "custom/yore-voice": {
+    "exec": "/home/yuv/bin/yore-voice-preview",
     "return-type": "json",
     "interval": 10,
     "signal": 7,
-    "on-click": "/home/yuv/bin/overseer menu",
+    "on-click": "/home/yuv/bin/yore-voice menu",
     "tooltip": true
   },
   "custom/ai-mic": {

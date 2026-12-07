@@ -112,7 +112,6 @@
     "bin/clip" = { source = ./scripts/clip.sh; executable = true; };
     "bin/music-preview" = { source = ./scripts/music-preview.sh; executable = true; };
     "bin/state-preview" = { source = ./scripts/state-preview.sh; executable = true; };
-    "bin/say" = { source = ./scripts/say.sh; executable = true; };
 
     # Hostel captive-portal auto-login (event-driven, logs in on disconnect).
     # Credentials stay OUT of the store in ~/.config/hostel-portal/credentials.
@@ -135,13 +134,42 @@
     "bin/obsidian" = { source = ./scripts/obsidian.sh; executable = true; };
     "bin/opencode-v1-wrapper" = { source = ./scripts/opencode-v1-wrapper.sh; executable = true; };
 
-    # Yore observer: tiered watcher + CLI + wofi menu + dashboard.
-    "bin/yore-watch" = { source = ./scripts/yore-watch.py; executable = true; };
-    "bin/yore" = { source = ./scripts/yore.py; executable = true; };
-    "bin/yore-menu" = { source = ./scripts/yore-menu.sh; executable = true; };
-    "bin/yore-status-preview" = { source = ./scripts/yore-status-preview.sh; executable = true; };
-    "bin/yore-dash" = { source = ./scripts/yore-dash.py; executable = true; };
-    "bin/yore-dash-open" = { source = ./scripts/yore-dash-open.sh; executable = true; };
+    # Yore: the local stack. Every command is an out-of-store symlink into
+    # ~/dev/yore, so the repo is the single source of truth and edits apply on
+    # the next run without a rebuild. Layers: senses (root), voice, speech, hands.
+    "bin/yore-watch" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-watch.py";
+    };
+    "bin/yore" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore";
+    };
+    "bin/yore-menu" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-menu.sh";
+    };
+    "bin/yore-tui" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-tui";
+    };
+    "bin/yore-status-preview" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-status-preview.sh";
+    };
+    "bin/yore-dash" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-dash.py";
+    };
+    "bin/yore-dash-open" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-dash-open.sh";
+    };
+    "bin/yore-voice" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/voice/yore-voice";
+    };
+    "bin/yore-voice-preview" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/voice/yore-voice-preview";
+    };
+    "bin/yore-say" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/speech/yore-say";
+    };
+    "bin/yore-hands" = {
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/hands/yore-hands";
+    };
 
     # iPad virtual display (Sunshine headless output; moved from stray ~/.local/bin).
     "bin/ipad-display" = { source = ./scripts/ipad-display.sh; executable = true; };
@@ -161,18 +189,6 @@
     };
     "bin/battery-report" = {
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
-    };
-
-    # yore: the local stack. Herald (voice), say (speech), cctask (hands), all
-    # out-of-store symlinks into ~/dev/yore so edits stay live.
-    "bin/overseer" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/overseer/overseer";
-    };
-    "bin/overseer-preview" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/overseer/overseer-preview";
-    };
-    "bin/cctask" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/cctask";
     };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
@@ -236,18 +252,18 @@
     };
   };
 
-  # Herald: voice layer over agentic activity. Lives in ~/dev/yore/overseer,
-  # reached through the ~/bin/overseer symlink. Watches the Command Code hook
-  # inbox, queues speech through `say`.
-  systemd.user.services."overseer" = {
+  # yore voice: the layer over agentic activity. Lives in ~/dev/yore/voice,
+  # reached through the ~/bin/yore-voice symlink. Watches the Command Code hook
+  # inbox, queues speech through yore-say.
+  systemd.user.services."yore-voice" = {
     Unit = {
-      Description = "Herald: voice layer over agentic activity";
+      Description = "yore voice: announce and summarize finished agent sessions";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
     Service = {
       Type = "simple";
-      ExecStart = "/home/yuv/bin/overseer daemon";
+      ExecStart = "/home/yuv/bin/yore-voice daemon";
       Restart = "always";
       RestartSec = 3;
       Nice = 5;
@@ -257,11 +273,13 @@
     };
   };
 
-  # yore: the always-on observer. Tiered poller appends to the event log that the
-  # herald, dashboard, and TUI all read. Nice 10 so it never competes with work.
+  # yore senses: the always-on observer. Tiered poller appends to the event log
+  # that the voice layer, dashboard, and TUI all read. Nice 10 so it never
+  # competes with work. Monitoring paused 2026-12-07; already-logged events are
+  # kept. Re-enable with: systemctl --user enable --now yore-watch
   systemd.user.services."yore-watch" = {
     Unit = {
-      Description = "yore: desktop event observer";
+      Description = "yore senses: desktop event observer (paused)";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
@@ -272,13 +290,10 @@
       RestartSec = 5;
       Nice = 10;
     };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
   };
 
   # yana: Hermes Agent gateway — WhatsApp control that drives Command Code
-  # through ~/bin/cctask (a symlink into ~/dev/yore). Secrets live outside the store in
+  # through ~/bin/yore-hands (a symlink into ~/dev/yore). Secrets live outside the store in
   # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.
   services.hermes-agent = {
     enable = true;
