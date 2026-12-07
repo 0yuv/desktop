@@ -1,0 +1,177 @@
+# SYSTEM: what runs on this machine
+
+The permanent answer to "what is this, what is running, and how do I undo it."
+Generated 2026-12-07 from live state. Update it whenever a service, command, or
+keybind changes; a stale copy of this file is worse than none.
+
+- Host: laptop, AMD Ryzen 3 7320U (Radeon 610M iGPU), 7.0 GiB RAM, 512 GB KIOXIA NVMe.
+- OS: NixOS 25.11 "Xantusia", comparable flake at `~/.config/home-manager`
+  (remote `0yuv/dotfiles`). Live `/etc/nixos/configuration.nix` is the image seed.
+- Session: Hyprland (Wayland), Waybar top + bottom, foot terminal, wofi launcher.
+
+---
+
+## 1. The layers
+
+```
+/etc/nixos/configuration.nix   system: boot, kernel, firmware, power, tailscale, user
+        │ home-manager
+        ▼
+~/.config/home-manager/        the source of truth for everything user-level
+        │ home-manager switch --flake .#yuv
+        ▼
+live symlinks in ~/.config     read-only, generated. Never edit these; edit the source.
+```
+
+Rule: edit `~/.config/home-manager/...`, then `home-manager switch --flake .#yuv`.
+Editing a live `~/.config` file that is a store symlink does nothing (read-only) or
+gets overwritten on the next switch.
+
+---
+
+## 2. Services (systemd user)
+
+Enabled units, and what each does. All live under `systemctl --user`.
+
+| Unit | What it does | Logs |
+|---|---|---|
+| `waybar-top.service` | Top bar | `journalctl --user -u waybar-top` |
+| `waybar-bottom.service` | Bottom bar (yore-voice, mic, rec, music, idle, nightlight, notif) | `-u waybar-bottom` |
+| `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
+| `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
+| `battery-monitor.service` | Read-only battery JSONL sampler | `-u battery-monitor` |
+| `battery-monitor-dash.service` | Battery dashboard on localhost:8901 | `-u battery-monitor-dash` |
+| `hyprpaper.service` | Wallpaper | `-u hyprpaper` |
+| `hypr-config-reload.service` | Repairs the iPad headless layout after Hyprland reloads | `-u hypr-config-reload` |
+| `ipad-display.service` | iPad virtual display + Sunshine workspace layout | `-u ipad-display` |
+| `hostel-portal.service` | Captive-portal auto-login on disconnect | `-u hostel-portal` |
+| `hermes-agent.service` | WhatsApp agent gateway (drives yore-hands) | `-u hermes-agent` |
+| `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
+| `battery-report.timer` | Periodic battery report | `-u battery-report` |
+
+**Paused (2026-12-07, on request):** `yore-watch.service` is disabled and stopped. It is
+the always-on event observer; its log stays intact at `~/.local/share/yore/events.jsonl`.
+Re-enable with `systemctl --user enable --now yore-watch`.
+
+### Reset one service
+```
+systemctl --user restart <unit>          # pick up code/config changes
+systemctl --user status <unit>           # what it is doing
+journalctl --user -u <unit> -n 50        # last 50 log lines
+systemctl --user disable --now <unit>    # stop and keep it off across reboots
+```
+
+---
+
+## 3. Commands in `~/bin` (50 scripts)
+
+Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
+
+**yore (the local stack, one banner)**
+`yore` (ask/log/tail/status/tui) · `yore-tui` · `yore-menu` · `yore-watch` ·
+`yore-dash` · `yore-dash-open` · `yore-status-preview` · `yore-voice` ·
+`yore-voice-preview` · `yore-say` · `yore-hands`
+
+**shell / desktop**
+`anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` ·
+`vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` · `power-menu` ·
+`power-saver` · `ws-nav`
+
+**bar modules (called by Waybar; not usually typed)**
+`music-preview` · `state-preview` · `notif-preview` · `notif-menu` ·
+`notif-refresh-state` · `notif-listener` · `ai-mic` · `ai-mic-menu` · `ai-mic-preview` ·
+`rec`
+
+**system / recovery**
+`wifi-rescue` (RTL8852BE recovery) · `hostel-portal` · `hypr-config-reload` ·
+`ipad-display` · `s10e` · `s10e-control` · `brave-origin` · `obsidian` · `opencode` ·
+`opencode-v1-wrapper` · `bb-type-watcher`
+
+**monitoring**
+`battery-monitor` · `battery-monitor-dash` · `battery-report` · `backup-sequence` ·
+`yore-watch`
+
+---
+
+## 4. Keybinds (Hyprland, 97 total)
+
+`~/.config/hypr/hyprland.conf` (source in the HM repo). The ones to remember:
+
+| Keys | Action |
+|---|---|
+| Super + Return | terminal (foot) |
+| Super + D | launcher (wofi) |
+| Super + Q | close window |
+| Super + 1..9 | workspace |
+| Super + Shift + 1..9 | send window to workspace |
+| Super + arrows | focus |
+| Super + Shift + arrows | move window |
+| Super + Tab | keep your custom terminal bind (do not clobber) |
+| Super + grave | ai-mic (voice) in agent mode |
+| Print | screenshot region |
+
+Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
+
+---
+
+## 5. Hardware quirks (host facts, not personal)
+
+- Wi-Fi: RTL8852BE — known to drop off the PCIe bus; `wifi-rescue` hardens D3cold and
+  power-management. This is the single most fragile part; if networking dies, run it.
+- GPU: Radeon 610M (integrated). No discrete GPU; heavy blur/compositor effects cost
+  real frames. Keep animations cheap.
+- Display scaling was matched across primary and any extended display on request.
+
+---
+
+## 6. Where data lives
+
+| Data | Location |
+|---|---|
+| yore event log | `~/.local/share/yore/events.jsonl` |
+| yore voice state | `~/.local/share/yore/voice/` |
+| yore hands sessions | `~/.local/share/yore/hands/` |
+| TTS model | `~/.local/share/kokoro/` |
+| OpenRouter key | `~/.config/yore/openrouter.key` (or `~/.config/hermes/env`) |
+| Hermes env | `~/.config/hermes/env` (chmod 600) |
+| Battery JSONL | `~/.local/share/battery-monitor/` |
+| System snapshot backup | `~/os_backup/` (remote `0yuv/sysbackup`, private) |
+
+Never in any repo: keys, tokens, bank/government IDs. `~/syncthing/` is off-limits to
+all agents by standing rule.
+
+---
+
+## 7. Rollback, layer by layer
+
+| If this broke | Do this |
+|---|---|
+| User config / a service | `home-manager switch --flake ~/.config/home-manager#yuv` to re-apply; or `home-manager generations` then `home-manager --switch-generation <N>` |
+| A specific commit | `git -C ~/.config/home-manager checkout <tag>` then switch. Known-good tags: `fresh-working-2026-12-07` |
+| yore after an update | `git -C ~/dev/yore checkout fresh-working-2026-12-07`, then `systemctl --user restart yore-voice` |
+| A Waybar/component trial | trials live in the TTY2 session only (see ROADMAP); the live session is untouched until a trial passes |
+| Wi-Fi dead | `wifi-rescue` |
+| Everything | fresh install from `~/.config/home-manager` (roadmap phase P5) |
+
+Before any risky change: commit, tag `last-good`, note `home-manager generations`,
+print the rollback line.
+
+---
+
+## 8. Backup
+
+`backup-sequence` (daily timer + on demand): local snapshot to `~/os_backup`, then
+push to `0yuv/sysbackup` (private), `0yuv/dotfiles`, and any dirty dev repo. Secrets,
+vault ciphertext, and browser data are excluded by design. See the backup-sequence
+skill for the exact inclusion rules.
+
+---
+
+## 9. Known gaps (honest)
+
+- `yore-watch` is paused; the Now screen shows historical events, not live ones until
+  it is re-enabled.
+- The OpenRouter key is still the `CHANGEME` placeholder; voice summaries and the
+  WhatsApp agent's model calls need a real key.
+- The shell is the current waybar/wofi setup; the quickshell rebuild is roadmap phase
+  P3, trialled in TTY2 only.
