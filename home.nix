@@ -147,7 +147,7 @@
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-menu.sh";
     };
     "bin/yore-tui" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-tui";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-tui.sh";
     };
     "bin/yore-status-preview" = {
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/yore-status-preview.sh";
