@@ -1,2 +1,5 @@
 result/
 *.log
+
+scripts/__pycache__/
+*.pyc
