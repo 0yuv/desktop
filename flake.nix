@@ -8,7 +8,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # yana: Hermes Agent — WhatsApp-controlled hands that drive Command Code.
+    # yana: Hermes Agent, the persona. The tools it drives (cctask, herald, say)
+    # live in ~/dev/yore.
     hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 

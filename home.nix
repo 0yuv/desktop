@@ -163,19 +163,16 @@
       source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/battery-monitor/report.py";
     };
 
-    # Herald / overseer: voice layer over agentic activity (dev source in
-    # ~/dev/yana/overseer, git-backed subtree). Out-of-store symlinks stay live.
+    # yore: the local stack. Herald (voice), say (speech), cctask (hands), all
+    # out-of-store symlinks into ~/dev/yore so edits stay live.
     "bin/overseer" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/overseer/overseer";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/overseer/overseer";
     };
     "bin/overseer-preview" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/overseer/overseer-preview";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/overseer/overseer-preview";
     };
-
-    # yana: headless Command Code task runner (dev source in ~/dev/yana,
-    # git-backed). Hermes calls this over WhatsApp to build projects.
     "bin/cctask" = {
-      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yana/cctask";
+      source = config.lib.file.mkOutOfStoreSymlink "/home/yuv/dev/yore/cctask";
     };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
@@ -239,8 +236,9 @@
     };
   };
 
-  # Herald: voice layer over agentic activity (dev source in ~/dev/yana/overseer).
-  # Watches the Command Code hook inbox, queues speech through `say`.
+  # Herald: voice layer over agentic activity. Lives in ~/dev/yore/overseer,
+  # reached through the ~/bin/overseer symlink. Watches the Command Code hook
+  # inbox, queues speech through `say`.
   systemd.user.services."overseer" = {
     Unit = {
       Description = "Herald: voice layer over agentic activity";
@@ -259,8 +257,28 @@
     };
   };
 
+  # yore: the always-on observer. Tiered poller appends to the event log that the
+  # herald, dashboard, and TUI all read. Nice 10 so it never competes with work.
+  systemd.user.services."yore-watch" = {
+    Unit = {
+      Description = "yore: desktop event observer";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/home/yuv/bin/yore-watch";
+      Restart = "always";
+      RestartSec = 5;
+      Nice = 10;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # yana: Hermes Agent gateway — WhatsApp control that drives Command Code
-  # through ~/bin/cctask. Secrets live outside the store in
+  # through ~/bin/cctask (a symlink into ~/dev/yore). Secrets live outside the store in
   # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.
   services.hermes-agent = {
     enable = true;
