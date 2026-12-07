@@ -85,7 +85,7 @@
   },
   "custom/power": {
     "format": "power",
-    "on-click": "/home/yuv/bin/power-menu",
+    "on-click": "@HOME@/bin/power-menu",
     "tooltip": false
   },
   "custom/lock": {

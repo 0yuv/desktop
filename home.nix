@@ -84,10 +84,21 @@ in
     # Nix store). yazi has no ~/.config/yazi, so it is not migrated. btop/git/opencode
     # are left as real files (os_backup covers them) because those apps write their
     # own config dirs at runtime.
-    ".config/waybar".source = ./dotfiles/waybar;
-    ".config/hypr".source = ./dotfiles/hypr;
-    ".config/wofi".source = ./dotfiles/wofi;
+    ".config/waybar/style.css".source = ./dotfiles/waybar/style.css;
     ".config/foot".source = ./dotfiles/foot;
+    ".config/wofi".source = ./dotfiles/wofi;
+
+    # Hyprland and Waybar configs reference absolute command paths. They carry an
+    # @HOME@ placeholder so the repo stays free of personal paths; substitute the
+    # real home directory here at build time.
+    ".config/hypr/hyprland.conf".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ./dotfiles/hypr/hyprland.conf);
+    ".config/hypr/hyprpaper.conf".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ./dotfiles/hypr/hyprpaper.conf);
+    ".config/waybar/config".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ./dotfiles/waybar/config);
+    ".config/waybar/config-bottom".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ./dotfiles/waybar/config-bottom);
+    ".config/hypr/hypridle.conf".source = ./dotfiles/hypr/hypridle.conf;
+    ".config/hypr/hyprlock.conf".source = ./dotfiles/hypr/hyprlock.conf;
+    ".config/hypr/wallpaper.png".source = ./dotfiles/hypr/wallpaper.png;
+    ".config/hypr/wallpapers/tony-stark.jpg".source = ./dotfiles/hypr/wallpapers/tony-stark.jpg;
 
     # Keep the graphical session target alive independently of Sunshine.
     # sunshine.service is the only unit that wants this target, so with

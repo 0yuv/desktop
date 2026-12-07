@@ -7,42 +7,42 @@
   "modules-center": ["custom/ai-mic"],
   "modules-right": ["custom/rec", "custom/music", "custom/idle", "custom/nightlight", "custom/notif-preview"],
   "custom/rec": {
-    "exec": "/home/yuv/bin/rec preview",
+    "exec": "@HOME@/bin/rec preview",
     "return-type": "json",
     "interval": 1,
     "signal": 11,
-    "on-click": "/home/yuv/bin/rec toggle",
-    "on-click-right": "/home/yuv/bin/rec menu",
+    "on-click": "@HOME@/bin/rec toggle",
+    "on-click-right": "@HOME@/bin/rec menu",
     "tooltip": true
   },
   "custom/yore-voice": {
-    "exec": "/home/yuv/bin/yore-voice-preview",
+    "exec": "@HOME@/bin/yore-voice-preview",
     "return-type": "json",
     "interval": 10,
     "signal": 7,
-    "on-click": "/home/yuv/bin/yore-voice menu",
-    "on-click-right": "/home/yuv/bin/yore-voice toggle",
+    "on-click": "@HOME@/bin/yore-voice menu",
+    "on-click-right": "@HOME@/bin/yore-voice toggle",
     "tooltip": true
   },
   "custom/ai-mic": {
-    "exec": "/home/yuv/bin/ai-mic-preview",
+    "exec": "@HOME@/bin/ai-mic-preview",
     "return-type": "json",
     "interval": 5,
     "signal": 9,
-    "on-click": "/home/yuv/bin/ai-mic toggle",
-    "on-click-right": "/home/yuv/bin/ai-mic-menu",
+    "on-click": "@HOME@/bin/ai-mic toggle",
+    "on-click-right": "@HOME@/bin/ai-mic-menu",
     "tooltip": true
   },
   "custom/notif-preview": {
-    "exec": "/home/yuv/bin/notif-preview",
+    "exec": "@HOME@/bin/notif-preview",
     "return-type": "json",
     "interval": 5,
     "signal": 8,
-    "on-click": "/home/yuv/bin/notif-menu",
+    "on-click": "@HOME@/bin/notif-menu",
     "tooltip": true
   },
   "custom/music": {
-    "exec": "/home/yuv/bin/music-preview",
+    "exec": "@HOME@/bin/music-preview",
     "return-type": "json",
     "interval": 5,
     "on-click": "playerctl play-pause",
@@ -51,17 +51,17 @@
     "tooltip": true
   },
   "custom/idle": {
-    "exec": "/home/yuv/bin/state-preview idle",
+    "exec": "@HOME@/bin/state-preview idle",
     "return-type": "json",
     "interval": 10,
-    "on-click": "/home/yuv/bin/idle-toggle toggle",
+    "on-click": "@HOME@/bin/idle-toggle toggle",
     "tooltip": true
   },
   "custom/nightlight": {
-    "exec": "/home/yuv/bin/state-preview nightlight",
+    "exec": "@HOME@/bin/state-preview nightlight",
     "return-type": "json",
     "interval": 30,
-    "on-click": "/home/yuv/bin/nightlight",
+    "on-click": "@HOME@/bin/nightlight",
     "tooltip": true
   }
 }
