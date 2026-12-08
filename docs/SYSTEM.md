@@ -49,9 +49,9 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
 | `battery-report.timer` | Periodic battery report | `-u battery-report` |
 
-**Paused (2026-12-07, on request):** `yore-watch.service` is disabled and stopped. It is
-the always-on event observer; its log stays intact at `~/.local/share/yore/events.jsonl`.
-Re-enable with `systemctl --user enable --now yore-watch`.
+**yore-watch (senses):** the always-on event observer, enabled and running. Appends to
+`~/.local/share/yore/events.jsonl`. Capture can be paused any time with `yore logging off`
+(the daemon keeps running, but writes nothing); `yore logging on` resumes.
 
 ### Reset one service
 ```

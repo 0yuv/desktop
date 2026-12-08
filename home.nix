@@ -292,11 +292,11 @@ in
 
   # yore senses: the always-on observer. Tiered poller appends to the event log
   # that the voice layer, dashboard, and TUI all read. Nice 10 so it never
-  # competes with work. Monitoring paused 2026-12-07; already-logged events are
-  # kept. Re-enable with: systemctl --user enable --now yore-watch
+  # competes with work. See ~/dev/yore/docs/THESIS.md for why every data point is
+  # kept. Disable capture at any time with `yore logging off`.
   systemd.user.services."yore-watch" = {
     Unit = {
-      Description = "yore senses: desktop event observer (paused)";
+      Description = "yore senses: desktop event observer";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
@@ -306,6 +306,9 @@ in
       Restart = "always";
       RestartSec = 5;
       Nice = 10;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 
