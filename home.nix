@@ -82,7 +82,7 @@ in
 
     # Cat-A pure-static configs managed by Home Manager (read-only symlinks into the
     # Nix store). yazi has no ~/.config/yazi, so it is not migrated. btop/git/opencode
-    # are left as real files (os_backup covers them) because those apps write their
+    # are left as real files (sysbackup covers them) because those apps write their
     # own config dirs at runtime.
     ".config/waybar/style.css".source = ./dotfiles/waybar/style.css;
     ".config/foot".source = ./dotfiles/foot;
@@ -112,7 +112,7 @@ in
     '';
 
     # Omarchy-port scripts (executable, land in ~/bin via sessionPath).
-    # Sources live in ./scripts/ so `os_backup/backup.sh` picks them up
+    # Sources live in ./scripts/ so `dev/sysbackup/backup.sh` picks them up
     # with the rest of the home-manager source.
     "bin/shot-region" = { source = ./scripts/shot-region.sh; executable = true; };
     "bin/shot" = { source = ./scripts/shot.sh; executable = true; };

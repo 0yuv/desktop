@@ -20,7 +20,7 @@ fail() {
 echo "=== $(ts) backup-sequence ===" >> "$LOG"
 
 # 1. Local snapshot (no sudo; excludes vault plaintext / live secrets).
-"$HOME/os_backup/backup.sh" >> "$LOG" 2>&1 || fail "snapshot (backup.sh)"
+"$HOME/dev/sysbackup/backup.sh" >> "$LOG" 2>&1 || fail "snapshot (backup.sh)"
 
 # 2. Commit + push a repo if it is dirty or ahead of its upstream.
 #    `git add -A` is safe here because PII and secrets are gitignored.
@@ -48,7 +48,7 @@ commit_push() {
 }
 
 commit_push "$HOME/.config/home-manager" || fail "git: home-manager"
-commit_push "$HOME/os_backup" || fail "git: os_backup"
+commit_push "$HOME/dev/sysbackup" || fail "git: sysbackup"
 
 for repo in "$HOME"/dev/*; do
   [ -d "$repo/.git" ] || continue

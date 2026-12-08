@@ -135,7 +135,7 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 | OpenRouter key | `~/.config/yore/openrouter.key` (or `~/.config/hermes/env`) |
 | Hermes env | `~/.config/hermes/env` (chmod 600) |
 | Battery JSONL | `~/.local/share/battery-monitor/` |
-| System snapshot backup | `~/os_backup/` (remote `0yuv/sysbackup`, private) |
+| System snapshot backup | `~/dev/sysbackup/` (remote `0yuv/sysbackup`, private) |
 
 Never in any repo: keys, tokens, bank/government IDs. `~/syncthing/` is off-limits to
 all agents by standing rule.
@@ -160,7 +160,7 @@ print the rollback line.
 
 ## 8. Backup
 
-`backup-sequence` (daily timer + on demand): local snapshot to `~/os_backup`, then
+`backup-sequence` (daily timer + on demand): local snapshot to `~/dev/sysbackup`, then
 push to `0yuv/sysbackup` (private), `0yuv/dotfiles`, and any dirty dev repo. Secrets,
 vault ciphertext, and browser data are excluded by design. See the backup-sequence
 skill for the exact inclusion rules.
