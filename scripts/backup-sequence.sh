@@ -50,11 +50,16 @@ commit_push() {
 commit_push "$HOME/.config/home-manager" || fail "git: home-manager"
 commit_push "$HOME/dev/sysbackup" || fail "git: sysbackup"
 
-for repo in "$HOME"/dev/*; do
+# Repos the backup may commit and push. Everything else is left alone, so a repo
+# bound to a live domain (a real site URL) is never pushed by a scheduled run;
+# those ship only on an explicit, named go-ahead.
+push_allow=(
+  "$HOME/dev/portfolio"
+  "$HOME/dev/yore"
+  "$HOME/dev/yana"
+)
+for repo in "${push_allow[@]}"; do
   [ -d "$repo/.git" ] || continue
-  case "$(basename "$repo")" in
-    commits) continue ;;  # standing instruction: leave commits alone
-  esac
   commit_push "$repo" || fail "git: $(basename "$repo")"
 done
 
