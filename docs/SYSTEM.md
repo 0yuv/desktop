@@ -4,10 +4,10 @@ The permanent answer to "what is this, what is running, and how do I undo it."
 Generated 2026-12-07 from live state. Update it whenever a service, command, or
 keybind changes; a stale copy of this file is worse than none.
 
-- Host: laptop, AMD Ryzen 3 7320U (Radeon 610M iGPU), 7.0 GiB RAM, 512 GB KIOXIA NVMe.
-- OS: NixOS 25.11 "Xantusia", comparable flake at `~/.config/home-manager`
-  (remote `0yuv/dotfiles`). Live `/etc/nixos/configuration.nix` is the image seed.
+- OS: NixOS with Home Manager; the flake lives in `~/.config/home-manager`.
 - Session: Hyprland (Wayland), Waybar top + bottom, foot terminal, wofi launcher.
+- Machine specifics (GPU, battery device, display names) are host facts and change
+  per install; the commands below are the parts that stay the same.
 
 ---
 
@@ -114,7 +114,7 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 
 ---
 
-## 5. Hardware quirks (host facts, not personal)
+## 5. Hardware quirks (host facts)
 
 - Wi-Fi: RTL8852BE — known to drop off the PCIe bus; `wifi-rescue` hardens D3cold and
   power-management. This is the single most fragile part; if networking dies, run it.
@@ -161,7 +161,7 @@ print the rollback line.
 ## 8. Backup
 
 `backup-sequence` (daily timer + on demand): local snapshot to `~/dev/sysbackup`, then
-push to `0yuv/sysbackup` (private), `0yuv/dotfiles`, and any dirty dev repo. Secrets,
+push the config and the snapshot repos. Secrets,
 vault ciphertext, and browser data are excluded by design. See the backup-sequence
 skill for the exact inclusion rules.
 

@@ -48,7 +48,7 @@ editing.
 ### NixOS with flakes
 
 ```sh
-git clone https://github.com/0yuv/dotfiles ~/.config/home-manager
+git clone https://github.com/0yuv/desktop ~/.config/home-manager
 cd ~/.config/home-manager
 home-manager switch --flake .#yuv
 ```
