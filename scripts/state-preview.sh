@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-# state-preview: waybar JSON for custom/idle (lid keep) and custom/nightlight.
+# state-preview: waybar JSON for custom/nightlight.
 # Plain text indicators, no icons. JSON built with python so
 # newlines/quotes are escaped correctly (hand-rolled printf broke waybar).
-# Usage: state-preview lid | state-preview nightlight
+# Usage: state-preview nightlight
 
 set -u
 export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 case "${1:-}" in
-lid)
-  exec "$HOME/bin/lid-keep" preview
-  ;;
 nightlight)
   if ! pgrep -x hyprsunset >/dev/null 2>&1; then
     python3 -c 'import json; print(json.dumps({"text":"night off","tooltip":"Nightlight off (hyprsunset not running)\nleft: toggle","class":"off"}))'

@@ -36,7 +36,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 
 | Unit | What it does | Logs |
 |---|---|---|
-| `waybar-top.service` | The bar: launcher, session, yore, mic, rec, lid, night, notifications, network, battery | `journalctl --user -u waybar-top` |
+| `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, battery | `journalctl --user -u waybar-top` |
 | `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
@@ -75,7 +75,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 
 **shell / desktop**
 `anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` ·
-`lid-keep` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
+`awake` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
 `power-saver` · `ws-nav`
 
 **bar modules (called by Waybar; not usually typed)**

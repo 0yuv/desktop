@@ -17,7 +17,7 @@ in
     "bin/gaps-toggle" = { source = ../scripts/gaps-toggle.sh; executable = true; };
     "bin/opacity-toggle" = { source = ../scripts/opacity-toggle.sh; executable = true; };
     "bin/idle-toggle" = { source = ../scripts/idle-toggle.sh; executable = true; };
-    "bin/lid-keep" = { source = ../scripts/lid-keep.sh; executable = true; };
+    "bin/awake" = { source = ../scripts/awake.sh; executable = true; };
     "bin/nightlight" = { source = ../scripts/nightlight.sh; executable = true; };
     "bin/anim-toggle" = { source = ../scripts/anim-toggle.sh; executable = true; };
     "bin/power-saver" = { source = ../scripts/power-saver.sh; executable = true; };

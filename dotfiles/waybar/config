@@ -125,11 +125,11 @@
     "tooltip": true
   },
   "custom/idle": {
-    "exec": "@HOME@/bin/state-preview lid",
+    "exec": "@HOME@/bin/awake preview",
     "return-type": "json",
     "interval": 5,
     "signal": 12,
-    "on-click": "@HOME@/bin/lid-keep toggle",
+    "on-click": "@HOME@/bin/awake toggle",
     "tooltip": true
   },
   "custom/nightlight": {
