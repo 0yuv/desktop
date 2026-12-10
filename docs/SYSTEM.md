@@ -5,7 +5,8 @@ Generated 2026-12-07 from live state. Update it whenever a service, command, or
 keybind changes; a stale copy of this file is worse than none.
 
 - OS: NixOS with Home Manager; the flake lives in `~/.config/home-manager`.
-- Session: Hyprland (Wayland), Waybar top + bottom, foot terminal, wofi launcher.
+- Session: Hyprland (Wayland), Waybar top + bottom, foot terminal, quickshell panels
+  (launcher, power, voice, notifications, microphone, clipboard, recording).
 - Machine specifics (GPU, battery device, display names) are host facts and change
   per install; the commands below are the parts that stay the same.
 
@@ -37,6 +38,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 |---|---|---|
 | `waybar-top.service` | Top bar | `journalctl --user -u waybar-top` |
 | `waybar-bottom.service` | Bottom bar (yore-voice, mic, rec, music, idle, nightlight, notif) | `-u waybar-bottom` |
+| `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
 | `battery-monitor.service` | Read-only battery JSONL sampler | `-u battery-monitor` |
@@ -63,7 +65,7 @@ systemctl --user disable --now <unit>    # stop and keep it off across reboots
 
 ---
 
-## 3. Commands in `~/bin` (50 scripts)
+## 3. Commands in `~/bin` (47 scripts)
 
 Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
 
@@ -74,12 +76,12 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 
 **shell / desktop**
 `anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` ·
-`vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` · `power-menu` ·
+`vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
 `power-saver` · `ws-nav`
 
 **bar modules (called by Waybar; not usually typed)**
-`music-preview` · `state-preview` · `notif-preview` · `notif-menu` ·
-`notif-refresh-state` · `notif-listener` · `ai-mic` · `ai-mic-menu` · `ai-mic-preview` ·
+`music-preview` · `state-preview` · `notif-preview` ·
+`notif-refresh-state` · `notif-listener` · `ai-mic` · `ai-mic-preview` ·
 `rec`
 
 **system / recovery**
@@ -100,7 +102,11 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 | Keys | Action |
 |---|---|
 | Super + Return | terminal (foot) |
-| Super + D | launcher (wofi) |
+| Super + D | command launcher (path commands) |
+| Super + R | application launcher |
+| Super + W | window switcher |
+| Super + Ctrl + V | clipboard panel |
+| Super + Escape | power panel |
 | Super + Q | close window |
 | Super + 1..9 | workspace |
 | Super + Shift + 1..9 | send window to workspace |
@@ -169,9 +175,10 @@ skill for the exact inclusion rules.
 
 ## 9. Known gaps (honest)
 
-- `yore-watch` is paused; the Now screen shows historical events, not live ones until
-  it is re-enabled.
+- `yore-watch` runs at login and appends continuously; `yore status` and the TUI show
+  the live stream.
 - The OpenRouter key is still the `CHANGEME` placeholder; voice summaries and the
   WhatsApp agent's model calls need a real key.
-- The shell is the current waybar/wofi setup; the quickshell rebuild is roadmap phase
-  P3, trialled in TTY2 only.
+- The panels (launcher, power, voice, notifications, mic, clipboard, recording) run on
+  quickshell; the bars are still Waybar. A full shell replacement is roadmap phase P2,
+  trialled in TTY2 only.

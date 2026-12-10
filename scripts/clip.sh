@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Vanilla clipboard history via wl-paste + a flat history file.
-# No cliphist dependency: `clip-save` runs in the background watching
-# wl-paste, `clip-menu` picks via wofi and re-types with wtype.
-# Usage: clip-save | clip-menu
+# No cliphist dependency: `clip save` runs in the background watching wl-paste;
+# the clipboard panel reads the history and copies entries back.
+# Usage: clip save
 
 set -euo pipefail
 export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
@@ -11,7 +11,7 @@ HIST="$HOME/.local/state/hypr/clip-history"
 mkdir -p "$(dirname "$HIST")"
 touch "$HIST"
 
-case "${1:-menu}" in
+case "${1:-}" in
 save)
   wl-paste --watch sh -c '
     HIST="$HOME/.local/state/hypr/clip-history"
@@ -22,14 +22,8 @@ save)
     tail -50 "$HIST" > "$HIST.tmp" && mv "$HIST.tmp" "$HIST"
   ' &
   ;;
-menu)
-  [ -s "$HIST" ] || {
-    hyprctl notify 1 1500 "cccccc" "Clipboard history is empty" >/dev/null 2>&1 || true
-    exit 0
-  }
-  pick="$(tac "$HIST" | wofi --dmenu --prompt 'clip:' --lines 10)" || exit 0
-  [ -n "$pick" ] || exit 0
-  printf '%s' "$pick" | wl-copy
-  hyprctl notify 1 1200 "cccccc" "Copied back to clipboard" >/dev/null 2>&1 || true
+*)
+  echo "usage: clip save" >&2
+  exit 1
   ;;
 esac

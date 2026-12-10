@@ -19,7 +19,6 @@ in
     "bin/idle-toggle" = { source = ../scripts/idle-toggle.sh; executable = true; };
     "bin/nightlight" = { source = ../scripts/nightlight.sh; executable = true; };
     "bin/anim-toggle" = { source = ../scripts/anim-toggle.sh; executable = true; };
-    "bin/power-menu" = { source = ../scripts/power-menu.sh; executable = true; };
     "bin/power-saver" = { source = ../scripts/power-saver.sh; executable = true; };
     "bin/clip" = { source = ../scripts/clip.sh; executable = true; };
     "bin/music-preview" = { source = ../scripts/music-preview.sh; executable = true; };
@@ -35,12 +34,10 @@ in
 
     # Migrated real files from ~/bin (single source of truth, no duplication).
     "bin/ai-mic" = { source = ../scripts/ai-mic.sh; executable = true; };
-    "bin/ai-mic-menu" = { source = ../scripts/ai-mic-menu.sh; executable = true; };
     "bin/ai-mic-preview" = { source = ../scripts/ai-mic-preview.sh; executable = true; };
     "bin/bb-type-watcher" = { source = ../scripts/bb-type-watcher.sh; executable = true; };
     "bin/brave-origin" = { source = ../scripts/brave-origin.sh; executable = true; };
     "bin/notif-listener" = { source = ../scripts/notif-listener.sh; executable = true; };
-    "bin/notif-menu" = { source = ../scripts/notif-menu.sh; executable = true; };
     "bin/notif-preview" = { source = ../scripts/notif-preview.sh; executable = true; };
     "bin/notif-refresh-state" = { source = ../scripts/notif-refresh-state.sh; executable = true; };
     "bin/obsidian" = { source = ../scripts/obsidian.sh; executable = true; };

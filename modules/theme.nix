@@ -11,7 +11,7 @@ in
   home.file = {
     ".config/waybar/style.css".source = ../dotfiles/waybar/style.css;
     ".config/foot".source = ../dotfiles/foot;
-    ".config/wofi".source = ../dotfiles/wofi;
+    ".config/quickshell/shell".source = ../shell;
 
     # Hyprland and Waybar configs reference absolute command paths. They carry an
     # @HOME@ placeholder so the repo stays free of personal paths; substitute the

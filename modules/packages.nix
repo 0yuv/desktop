@@ -26,5 +26,9 @@
     pkgs.hypridle
     pkgs.hyprpaper
     pkgs.gh
+
+    # Shell panels: one process serves every former menu (launcher, power,
+    # voice, notifications, mic, clipboard, recording).
+    pkgs.quickshell
   ];
 }

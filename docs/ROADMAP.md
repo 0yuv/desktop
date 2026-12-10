@@ -1,7 +1,8 @@
 # Roadmap: the desktop shell
 
 Where this repo is going. The current state is a working, agnostic NixOS + Home Manager
-desktop: Hyprland, two Waybar instances, foot, wofi, yore for the local stack. The goal
+desktop: Hyprland, two Waybar instances, quickshell panels for every menu, foot, yore
+for the local stack. The goal
 is a coherent, fast, futuristic desktop that feels like an instrument panel: quiet
 synthesized sound feedback, fast fades, monochrome minimal, everything declarative.
 
@@ -32,8 +33,8 @@ no input lag, survives a dogfooding day):
 
 | Slot | Now | Trial | Notes |
 |---|---|---|---|
-| Bar/shell | waybar x2 | quickshell (Qt/QML) | The base Omarchy's own shell runs on; start from a stripped existing shell |
-| Launcher | wofi | fuzzel | Tiny, wayland-native, low risk |
+| Bar/shell | waybar x2 + quickshell panels | quickshell for the bars too | Panels already run on it; the bars are the remaining waybar pieces |
+| Launcher | quickshell panel | fuzzel trial | The panel works and is wired to keys and bar clicks; fuzzel only if it earns the swap |
 | Notifications | custom scripts | swaync | Proper center + panel |
 | Terminal | foot | keep | Already the right answer |
 | UI sounds | none | in-house pack | Synthesized with numpy, CC0, quiet sci-fi character |
@@ -60,7 +61,8 @@ restore after.
 ## Where the pieces live
 
 - `modules/` — the composed config (packages, theme, bin, services, bar, env).
-- `dotfiles/` — hypr, waybar, wofi, foot configs (with `@HOME@` placeholders).
+- `dotfiles/` — hypr, waybar, foot configs (with `@HOME@` placeholders).
+- `shell/` — the quickshell panels (one panel per former menu).
 - `scripts/` — the `~/bin` commands and survival utilities.
 - `docs/SYSTEM.md` — the current-state inventory (what runs, where data lives, rollback).
 - The local stack itself (yore) lives in `~/dev/yore`; the self-model (yana) in

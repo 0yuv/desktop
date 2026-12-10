@@ -1,4 +1,4 @@
-# dotfiles
+# desktop
 
 My NixOS desktop as one declarative config: Home Manager, Hyprland, a monochrome
 two-bar shell, and the small services that make it work. Clone it, change one
@@ -20,7 +20,8 @@ modules/
   services.nix    systemd user services (yore, notifications, battery, ...)
   bar.nix         the two waybar instances
   env.nix         PATH, session vars, bash
-dotfiles/         hypr, waybar, wofi, foot configs (with @HOME@ placeholders)
+dotfiles/         hypr, waybar, foot configs (with @HOME@ placeholders)
+shell/            quickshell panels: launcher, power, voice, notifications, mic, clip, rec
 scripts/          the ~/bin commands
 docs/             SYSTEM.md (what runs), ROADMAP.md (where this is going)
 ```
@@ -29,7 +30,7 @@ Tiling, keyboard-first, monochrome:
 
 ![tiling layout](docs/img/02-tiling.png)
 
-The launcher is a plain wofi menu:
+The launcher is a panel that drops from the bar:
 
 ![launcher](docs/img/03-launcher.png)
 
@@ -72,7 +73,8 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
 - **Hyprland**, tiling, monochrome, fast fades. Config in `dotfiles/hypr/`.
 - **Waybar**, two instances: a top bar (workspaces, network, battery, clock) and a
   bottom bar (voice, mic, media, idle, nightlight, notifications).
-- **foot** terminal, **wofi** launcher.
+- **foot** terminal, **quickshell** panels for every menu (launcher, power, voice,
+  notifications, microphone, clipboard, recording), invoked from keys or the bars.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),
   notification listener, battery monitor, backup timer.
 
@@ -81,7 +83,7 @@ it back. See it before touching anything.
 
 ## Where this is going
 
-`docs/ROADMAP.md` has the plan: a quickshell-based shell, synthesized UI sounds, faster
+`docs/ROADMAP.md` has the plan: the bars moving to quickshell, synthesized UI sounds, faster
 animation, a separate dev environment for trials, and eventually depth in the canvas.
 Nothing risky swaps on the live session first.
 

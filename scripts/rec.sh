@@ -2,7 +2,7 @@
 # Lightweight Wayland screen recorder on wf-recorder (no daemon, no GUI).
 # Uses the compositor's own screencopy path with VAAPI H.264 encode and
 # optional PipeWire audio, instead of a heavyweight OBS-style stack.
-# Usage: rec [toggle|start|stop|status|preview|menu] [fullscreen|smart|region|windows] [none|mic|system]
+# Usage: rec [toggle|start|stop|status|preview] [fullscreen|smart|region|windows] [none|mic|system]
 #
 #   rec                          toggle: start fullscreen / stop
 #   rec start                    fullscreen, no audio
@@ -12,7 +12,7 @@
 #   rec stop                     stop and finalize the file
 #   rec status                   "idle" or "recording MM:SS <file>"
 #   rec preview                  Waybar JSON for the bottom-bar button
-#   rec menu                     wofi menu of recording actions
+#   rec toggle                   start or stop immediately
 #
 # Output: $HOME/temp/recording_<timestamp>.mp4
 # Feedback: hyprctl notify, so routine capture stays out of notification history.
@@ -27,7 +27,7 @@ STATE_FILE="$RUNTIME/yuv-rec.json"
 
 QP=26
 
-USAGE='Usage: rec [toggle|start|stop|status|preview|menu] [fullscreen|smart|region|windows] [none|mic|system]'
+USAGE='Usage: rec [toggle|start|stop|status|preview] [fullscreen|smart|region|windows] [none|mic|system]'
 
 notify() {
   hyprctl notify -1 3000 "rgb(eeeeee)" "$1" >/dev/null 2>&1 || true
@@ -204,7 +204,7 @@ poke_bar() {
 
 preview() {
   if ! is_recording; then
-    printf '%s\n' '{"text":"rec off","tooltip":"Not recording\nleft: start/stop\nright: menu","class":"off"}'
+    printf '%s\n' '{"text":"rec off","tooltip":"Not recording\nleft: start/stop\nright: panel","class":"off"}'
     return
   fi
 
@@ -214,26 +214,10 @@ preview() {
   audio="$(jq -r '.audio // "none"' "$STATE_FILE" 2>/dev/null || echo none)"
   clock="$(printf '%02d:%02d' $((secs / 60)) $((secs % 60)))"
   name="${file##*/}"
-  tip="$(printf 'Recording %s\n%s\naudio: %s\nleft: stop\nright: menu' \
+  tip="$(printf 'Recording %s\n%s\naudio: %s\nleft: stop\nright: panel' \
     "$clock" "${name:-unknown}" "$audio")"
   jq -cn --arg text "rec $clock" --arg tooltip "$tip" \
     '{text:$text, tooltip:$tooltip, class:"on"}'
-}
-
-menu() {
-  local choice
-  choice="$(printf 'start fullscreen\nstart fullscreen + mic\nstart fullscreen + system audio\nstart region\nstart region + mic\nstop\nopen recordings folder' |
-    wofi --dmenu --prompt 'rec:' --lines 7)" || exit 0
-
-  case "$choice" in
-  "start fullscreen") start fullscreen none ;;
-  "start fullscreen + mic") start fullscreen mic ;;
-  "start fullscreen + system audio") start fullscreen system ;;
-  "start region") start region none ;;
-  "start region + mic") start region mic ;;
-  "stop") stop ;;
-  "open recordings folder") xdg-open "$SAVE_DIR" >/dev/null 2>&1 & ;;
-  esac
 }
 
 case "${1:-toggle}" in
@@ -244,7 +228,6 @@ start) start "${2:-fullscreen}" "${3:-none}" ;;
 stop) stop ;;
 status) status ;;
 preview) preview ;;
-menu) menu ;;
 *)
   echo "$USAGE" >&2
   exit 1

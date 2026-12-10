@@ -85,7 +85,7 @@
   },
   "custom/power": {
     "format": "power",
-    "on-click": "@HOME@/bin/power-menu",
+    "on-click": "qs ipc -c shell call panels toggle power",
     "tooltip": false
   },
   "custom/lock": {
@@ -95,7 +95,7 @@
   },
   "custom/apps": {
     "format": "apps",
-    "on-click": "if pgrep -x wofi >/dev/null; then pkill -x wofi; else wofi --show drun; fi",
+    "on-click": "qs ipc -c shell call panels toggle launcher",
     "tooltip": false
   },
   "custom/files": {

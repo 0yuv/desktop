@@ -12,7 +12,7 @@
     "interval": 1,
     "signal": 11,
     "on-click": "@HOME@/bin/rec toggle",
-    "on-click-right": "@HOME@/bin/rec menu",
+    "on-click-right": "qs ipc -c shell call panels toggle rec",
     "tooltip": true
   },
   "custom/yore-voice": {
@@ -20,7 +20,7 @@
     "return-type": "json",
     "interval": 10,
     "signal": 7,
-    "on-click": "@HOME@/bin/yore-voice menu",
+    "on-click": "qs ipc -c shell call panels toggle voice",
     "on-click-right": "@HOME@/bin/yore-voice toggle",
     "tooltip": true
   },
@@ -30,7 +30,7 @@
     "interval": 5,
     "signal": 9,
     "on-click": "@HOME@/bin/ai-mic toggle",
-    "on-click-right": "@HOME@/bin/ai-mic-menu",
+    "on-click-right": "qs ipc -c shell call panels toggle mic",
     "tooltip": true
   },
   "custom/notif-preview": {
@@ -38,7 +38,7 @@
     "return-type": "json",
     "interval": 5,
     "signal": 8,
-    "on-click": "@HOME@/bin/notif-menu",
+    "on-click": "qs ipc -c shell call panels toggle notifs",
     "tooltip": true
   },
   "custom/music": {

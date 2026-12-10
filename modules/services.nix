@@ -64,6 +64,27 @@ in
     };
   };
 
+  # The shell panels: every former wofi menu (launcher, power, voice,
+  # notifications, microphone, clipboard, recording) is a quickshell panel
+  # anchored to the bars. One process serves all of them; IPC from keybinds and
+  # bar clicks is `qs ipc -c shell call panels ...`.
+  systemd.user.services."quickshell" = {
+    Unit = {
+      Description = "Shell panels (launcher, power, voice, notifications, mic, clip, rec)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.quickshell}/bin/quickshell -c shell";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # yana: Hermes Agent gateway — WhatsApp control that drives an agent runtime
   # through ~/bin/yore-hands (a symlink into ~/dev/yore). Secrets live outside the store in
   # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.
