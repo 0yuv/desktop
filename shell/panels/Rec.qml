@@ -7,8 +7,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "record"
+    edge: "bottom"
     cardWidth: 380
-    cardHeight: 300
 
     function rec(args) { Quickshell.execDetached(["rec"].concat(args)) }
 

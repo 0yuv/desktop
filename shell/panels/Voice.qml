@@ -8,8 +8,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "voice"
-    cardWidth: 460
-    cardHeight: 300
+    edge: "bottom"
+    cardWidth: 420
     note: p.statusLine
 
     property string statusText: ""
@@ -17,7 +17,7 @@ ActionPanel {
     // First line of the status, short enough for the title row.
     readonly property string statusLine: {
         var line = statusText.split("\n")[0].trim()
-        return line.length > 46 ? line.substring(0, 46) + "…" : line
+        return line.length > 38 ? line.substring(0, 38) + "…" : line
     }
 
     Process {

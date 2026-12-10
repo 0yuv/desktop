@@ -3,12 +3,14 @@ import Quickshell
 import Quickshell.Wayland
 import "../Palette.js" as P
 
-// A panel that drops from the top bar or rises from the bottom bar. Every menu
-// in the shell is one of these; they differ only in content.
+// A panel that drops flush from the top bar or rises flush from the bottom bar,
+// sharing the bar's background, border, and typography so it reads as part of
+// the bar rather than a floating window. Every menu in the shell is one of
+// these; they differ only in content.
 PanelWindow {
     id: win
 
-    // "top" hangs below the top bar, "bottom" rises above the bottom bar.
+    // "top" hangs from the top bar, "bottom" rises from the bottom bar.
     property string edge: "top"
     property int cardWidth: 460
     property int cardHeight: 380
@@ -23,8 +25,8 @@ PanelWindow {
     anchors.left: true
 
     margins.left: Math.max(0, Math.round((screen.width - win.cardWidth) / 2))
-    margins.top: win.edge === "top" ? 30 : 0
-    margins.bottom: win.edge === "bottom" ? 30 : 0
+    margins.top: win.edge === "top" ? P.barHeight : 0
+    margins.bottom: win.edge === "bottom" ? P.barHeight : 0
 
     implicitWidth: win.cardWidth
     implicitHeight: win.cardHeight
@@ -46,5 +48,4 @@ PanelWindow {
 
         Keys.onEscapePressed: win.dismiss()
     }
-
 }

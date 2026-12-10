@@ -10,8 +10,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "notifications"
-    cardWidth: 480
-    cardHeight: 340
+    edge: "bottom"
+    cardWidth: 460
 
     property var notifs: []
 

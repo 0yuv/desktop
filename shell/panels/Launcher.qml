@@ -6,16 +6,16 @@ import "../Palette.js" as P
 import "BasePanel.qml"
 
 // The launcher: type to filter, arrows to move, Enter to open. Three sources:
-// installed applications (default), open windows (mode "windows", what the old
-// Super+W did), and PATH commands (mode "cmd", what the old Super+D run prompt
-// did).
+// installed applications (default), open windows (mode "windows"), and PATH
+// commands (mode "cmd"). Styled as a bar segment: 28 px rows, hairline rules,
+// 12 px monospace.
 BasePanel {
     id: p
     property bool open: false
     property string mode: "apps"
     visible: open
-    cardWidth: 560
-    cardHeight: 440
+    cardWidth: 520
+    cardHeight: 420
 
     // Item list, rebuilt when the query or mode changes.
     property var items: []
@@ -93,14 +93,16 @@ BasePanel {
         function onValuesChanged() { if (p.open && p.mode !== "windows") p.rebuild() }
     }
 
+    // Search row, same height as a bar module.
     TextInput {
         id: search
-        x: 20; y: 18; width: parent.width - 40
+        x: 12; y: 0; width: parent.width - 24; height: P.barHeight
+        verticalAlignment: TextInput.AlignVCenter
         color: P.fg
         selectionColor: P.dimmer
         selectedTextColor: P.fg
-        font.family: "monospace"
-        font.pixelSize: 16
+        font.family: P.font
+        font.pixelSize: 12
         cursorVisible: true
         onTextChanged: p.rebuild()
         Keys.onDownPressed: { if (list.currentIndex < p.items.length - 1) list.currentIndex++ }
@@ -110,19 +112,22 @@ BasePanel {
 
         Text {
             anchors.fill: parent
+            verticalAlignment: Text.AlignVCenter
             visible: search.text === ""
             color: P.dimmer
-            font.family: "monospace"
-            font.pixelSize: 16
+            font.family: P.font
+            font.pixelSize: 12
             text: p.mode === "windows" ? "switch window" : p.mode === "cmd" ? "run command" : "open"
         }
     }
 
-    Rectangle { x: 20; y: 48; width: parent.width - 40; height: 1; color: P.border }
+    Rectangle { x: 0; y: P.barHeight; width: parent.width; height: 1; color: P.hair }
 
     ListView {
         id: list
-        x: 8; y: 58; width: parent.width - 16; height: parent.height - 66
+        x: 0; y: P.barHeight + 1
+        width: parent.width
+        height: parent.height - P.barHeight - 23
         clip: true
         model: p.items
         currentIndex: -1
@@ -130,28 +135,42 @@ BasePanel {
             required property var modelData
             required property int index
             width: list.width
-            height: 38
-            color: index === list.currentIndex ? "rgba(255,255,255,0.07)" : "transparent"
+            height: 28
+            color: index === list.currentIndex ? P.wash : "transparent"
             Rectangle {
                 visible: index === list.currentIndex
                 width: 2; height: parent.height; color: P.accent
             }
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
-                color: index === list.currentIndex ? P.hover : P.fg
-                font.family: "monospace"; font.pixelSize: 14
+                x: 12; width: parent.width - 140
+                anchors.verticalCenter: parent.verticalCenter
+                color: index === list.currentIndex ? P.hover : P.text
+                font.family: P.font; font.pixelSize: 12
+                elide: Text.ElideRight
                 text: modelData.label
             }
             Text {
-                x: 12 + Math.min(300, modelData.label.length * 9 + 16)
+                anchors.right: parent.right; anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                color: P.dimmer; font.family: "monospace"; font.pixelSize: 12
+                visible: (modelData.sub || "") !== ""
+                color: P.dimmer; font.family: P.font; font.pixelSize: 10
+                elide: Text.ElideLeft
                 text: modelData.sub
             }
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
+                onEntered: list.currentIndex = index
                 onClicked: { list.currentIndex = index; p.launch(modelData) }
             }
         }
+    }
+
+    // Footer: hints, quiet.
+    Rectangle { x: 0; y: parent.height - 22; width: parent.width; height: 1; color: P.hair }
+    Text {
+        x: 12; y: parent.height - 16
+        color: P.dimmer; font.family: P.font; font.pixelSize: 9
+        text: (p.mode === "windows" ? "enter switch" : p.mode === "cmd" ? "enter run" : "enter open") + " · esc close"
     }
 }

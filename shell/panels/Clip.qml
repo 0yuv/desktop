@@ -10,7 +10,6 @@ ActionPanel {
     id: p
     title: "clipboard"
     cardWidth: 520
-    cardHeight: 360
 
     property var entries: []
 

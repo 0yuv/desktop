@@ -9,8 +9,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "microphone"
-    cardWidth: 440
-    cardHeight: 400
+    edge: "bottom"
+    cardWidth: 420
 
     property var modes: ({})
 

@@ -8,7 +8,6 @@ ActionPanel {
     id: p
     title: "power"
     cardWidth: 340
-    cardHeight: 240
 
     actions: [
         { label: "lock", sub: "hyprlock", run: function () { Quickshell.execDetached(["hyprlock"]) } },
