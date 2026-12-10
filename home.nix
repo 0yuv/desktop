@@ -1,19 +1,21 @@
 { config, pkgs, lib, hermesSrc, ... }:
 
+# The only two personal values in the whole config. Change them to set up the
+# shell for any user; everything else derives from these and the home path.
+let
+  username = "yuv";
+in
 {
-  # Home Manager needs a bit of information about you and the paths it should
-  # manage.
-  home.username = "yuv";
-  home.homeDirectory = "/home/yuv";
+  home.username = username;
+  home.homeDirectory = "/home/${username}";
 
-  # This value determines the Home Manager release that your configuration is
-  # compatible with. This helps avoid breakage when a new Home Manager release
-  # introduces backwards incompatible changes. Do not change it unless you read
-  # the release notes first.
+  # The Home Manager release this config is written against. Do not change it
+  # unless you read the release notes first.
   home.stateVersion = "25.11";
 
   # Everything else is composed from modules/. Each module declares one slice of
-  # the system (packages, dotfiles/theme, ~/bin commands, services, the bar, env).
+  # the system: packages, dotfiles and theme, ~/bin commands, user services, the
+  # bar, and the shell environment.
   imports = [
     ./modules/packages.nix
     ./modules/theme.nix

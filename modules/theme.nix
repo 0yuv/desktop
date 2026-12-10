@@ -23,7 +23,6 @@ in
     ".config/hypr/hypridle.conf".source = ../dotfiles/hypr/hypridle.conf;
     ".config/hypr/hyprlock.conf".source = ../dotfiles/hypr/hyprlock.conf;
     ".config/hypr/wallpaper.png".source = ../dotfiles/hypr/wallpaper.png;
-    ".config/hypr/wallpapers/tony-stark.jpg".source = ../dotfiles/hypr/wallpapers/tony-stark.jpg;
 
     # Keep the graphical session target alive independently of Sunshine.
     # sunshine.service is the only unit that wants this target, so with
@@ -42,7 +41,7 @@ in
   home.activation.seedWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "$HOME/.local/share/wallpapers"
     if [ ! -e "$HOME/.local/share/wallpapers/current.jpg" ]; then
-      install -m 644 "${../dotfiles/hypr/wallpapers/tony-stark.jpg}" "$HOME/.local/share/wallpapers/current.jpg"
+      install -m 644 "${../dotfiles/hypr/wallpapers/default.jpg}" "$HOME/.local/share/wallpapers/current.jpg"
     fi
   '';
 

@@ -536,7 +536,7 @@ sync_sunshine() {
   SUNSHINE_NOTE="output_name=${idx} (unchanged)"
   mkdir -p "$(dirname "$CONF")"
   if [[ ! -f "$CONF" ]]; then
-    printf 'sunshine_name = yos\ncapture = wlr\noutput_name = %s\n' "$idx" > "$CONF"
+    printf 'sunshine_name = $(hostname)\ncapture = wlr\noutput_name = %s\n' "$idx" > "$CONF"
     changed=1
   elif grep -q '^output_name' "$CONF"; then
     if ! grep -qx "output_name = $idx" "$CONF"; then

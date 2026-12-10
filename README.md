@@ -1,0 +1,96 @@
+# dotfiles
+
+My NixOS desktop as one declarative config: Home Manager, Hyprland, a monochrome
+two-bar shell, and the small services that make it work. Clone it, change one
+username, rebuild.
+
+![the desktop](docs/img/01-desktop.png)
+
+## What it is
+
+A NixOS + Home Manager configuration, split into modules so each part of the system
+lives in one file:
+
+```
+home.nix          the entry point: username, home path, module imports
+modules/
+  packages.nix    the installed tools
+  theme.nix       hyprland/waybar configs, cursor, wallpaper seeding
+  bin.nix         ~/bin commands (symlinked from scripts/)
+  services.nix    systemd user services (yore, notifications, battery, ...)
+  bar.nix         the two waybar instances
+  env.nix         PATH, session vars, bash
+dotfiles/         hypr, waybar, wofi, foot configs (with @HOME@ placeholders)
+scripts/          the ~/bin commands
+docs/             SYSTEM.md (what runs), ROADMAP.md (where this is going)
+```
+
+Tiling, keyboard-first, monochrome:
+
+![tiling layout](docs/img/02-tiling.png)
+
+The launcher is a plain wofi menu:
+
+![launcher](docs/img/03-launcher.png)
+
+## Use it
+
+The config assumes one user and one home directory. Set them in `home.nix`:
+
+```nix
+let username = "yourname";
+```
+
+Every other path derives from that (`config.home.homeDirectory`, `$HOME` in scripts,
+`@HOME@` in the hypr/waybar configs substituted at build time), so nothing else needs
+editing.
+
+### NixOS with flakes
+
+```sh
+git clone https://github.com/0yuv/dotfiles ~/.config/home-manager
+cd ~/.config/home-manager
+home-manager switch --flake .#yuv
+```
+
+`.#yuv` is the `homeConfigurations.yuv` output in `flake.nix`; rename it to your user
+if you changed the username.
+
+### On another distro
+
+Home Manager runs on any Linux or macOS (Nix the package manager, no NixOS needed):
+
+```sh
+nix run nixpkgs#home-manager -- switch --flake .#yuv
+```
+
+The NixOS-specific pieces are the systemd user services and the Hyprland server; on
+macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
+
+## The shell
+
+- **Hyprland**, tiling, monochrome, fast fades. Config in `dotfiles/hypr/`.
+- **Waybar**, two instances: a top bar (workspaces, network, battery, clock) and a
+  bottom bar (voice, mic, media, idle, nightlight, notifications).
+- **foot** terminal, **wofi** launcher.
+- **Services** (systemd user): the yore stack (observer, voice, speech, hands),
+  notification listener, battery monitor, backup timer.
+
+`docs/SYSTEM.md` lists every service and command with what it does and how to roll
+it back. See it before touching anything.
+
+## Where this is going
+
+`docs/ROADMAP.md` has the plan: a quickshell-based shell, synthesized UI sounds, faster
+animation, a separate dev environment for trials, and eventually depth in the canvas.
+Nothing risky swaps on the live session first.
+
+## Layout
+
+Right now everything lives in one config. The shell is being rebuilt component by
+component (see the roadmap) but stays a single `home-manager switch` away from a
+working desktop.
+
+## License
+
+MIT.
