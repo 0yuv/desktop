@@ -64,9 +64,8 @@ in
     };
   };
 
-  # The shell panels: every former wofi menu (launcher, power, voice,
-  # notifications, microphone, clipboard, recording) is a quickshell panel
-  # anchored to the bars. One process serves all of them; IPC from keybinds and
+  # The shell panels: launcher, power, voice, notifications, microphone,
+  # clipboard, and recording are quickshell panels anchored to the bar. One process serves all of them; IPC from keybinds and
   # bar clicks is `qs ipc -c shell call panels ...`.
   systemd.user.services."quickshell" = {
     Unit = {

@@ -3,7 +3,7 @@ import Quickshell
 import "../Palette.js" as P
 import "ActionPanel.qml"
 
-// Recording controls. Replaces rec.sh's wofi menu.
+// Recording controls.
 ActionPanel {
     id: p
     title: "record"

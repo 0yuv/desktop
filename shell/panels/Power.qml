@@ -3,7 +3,7 @@ import Quickshell
 import "../Palette.js" as P
 import "ActionPanel.qml"
 
-// Power and session menu. Replaces power-menu.sh (wofi text list).
+// Power and session menu.
 ActionPanel {
     id: p
     title: "power"

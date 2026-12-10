@@ -4,7 +4,7 @@ import Quickshell.Io
 import "../Palette.js" as P
 import "ActionPanel.qml"
 
-// Voice controls for the yore stack. Replaces `yore-voice menu` (wofi).
+// Voice controls for the yore stack.
 ActionPanel {
     id: p
     title: "voice"

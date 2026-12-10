@@ -4,8 +4,7 @@ import Quickshell.Io
 import "../Palette.js" as P
 import "ActionPanel.qml"
 
-// Clipboard history: pick an entry and put it back on the clipboard. Replaces
-// clip.sh's wofi menu.
+// Clipboard history: pick an entry and put it back on the clipboard.
 ActionPanel {
     id: p
     title: "clipboard"
