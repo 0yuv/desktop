@@ -8,7 +8,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "voice"
-    edge: "bottom"
+    align: "left"
+    alignX: 426
     cardWidth: 420
     note: p.statusLine
 

@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# state-preview: waybar JSON for custom/idle and custom/nightlight.
+# state-preview: waybar JSON for custom/idle (lid keep) and custom/nightlight.
 # Plain text indicators, no icons. JSON built with python so
 # newlines/quotes are escaped correctly (hand-rolled printf broke waybar).
-# Usage: state-preview idle | state-preview nightlight
+# Usage: state-preview lid | state-preview nightlight
 
 set -u
 export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin"
 
 case "${1:-}" in
-idle)
-  if [[ -f $HOME/.local/state/hypr/indicators/stay-awake ]]; then
-    python3 -c 'import json; print(json.dumps({"text":"awake on","tooltip":"Idle disabled (stay awake)\nleft: allow idle","class":"on"}))'
-  else
-    python3 -c 'import json; print(json.dumps({"text":"awake off","tooltip":"Idle enabled (locks in 5 min)\nleft: stay awake","class":"off"}))'
-  fi
+lid)
+  exec "$HOME/bin/lid-keep" preview
   ;;
 nightlight)
   if ! pgrep -x hyprsunset >/dev/null 2>&1; then

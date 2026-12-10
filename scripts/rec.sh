@@ -204,7 +204,7 @@ poke_bar() {
 
 preview() {
   if ! is_recording; then
-    printf '%s\n' '{"text":"rec off","tooltip":"Not recording\nleft: start/stop\nright: panel","class":"off"}'
+    printf '%s\n' '{"text":"rec","tooltip":"Not recording\nleft: start/stop\nright: panel","class":"off"}'
     return
   fi
 

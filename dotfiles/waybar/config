@@ -6,18 +6,21 @@
   "modules-left": [
     "custom/lock",
     "custom/apps",
-    "custom/files",
-    "custom/vault",
-    "hyprland/workspaces"
+    "hyprland/workspaces",
+    "custom/yore-voice",
+    "custom/ai-mic",
+    "custom/rec"
   ],
   "modules-center": [],
   "modules-right": [
+    "custom/idle",
+    "custom/nightlight",
+    "custom/notif-preview",
     "network",
     "bluetooth",
     "battery",
     "pulseaudio",
     "backlight",
-    "custom/power",
     "clock"
   ],
   "hyprland/workspaces": {
@@ -83,29 +86,65 @@
     "on-scroll-down": "bright 5%-",
     "tooltip": false
   },
-  "custom/power": {
-    "format": "power",
-    "on-click": "qs ipc -c shell call panels toggle power",
-    "tooltip": false
-  },
   "custom/lock": {
     "format": "lock",
-    "on-click": "hyprlock",
-    "tooltip": false
+    "on-click": "qs ipc -c shell call panels toggle power",
+    "tooltip": "Session menu",
+    "tooltip-format": "Session menu"
   },
   "custom/apps": {
     "format": "apps",
     "on-click": "qs ipc -c shell call panels toggle launcher",
     "tooltip": false
   },
-  "custom/files": {
-    "format": "files",
-    "on-click": "foot -e yazi",
-    "tooltip": false
+  "custom/yore-voice": {
+    "exec": "@HOME@/bin/yore-voice-preview",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 7,
+    "on-click": "qs ipc -c shell call panels toggle voice",
+    "on-click-right": "@HOME@/bin/yore-voice toggle",
+    "tooltip": true
   },
-  "custom/vault": {
-    "format": "vault",
-    "on-click": "sh -c 'if grep -q \" $HOME/personal \" /proc/mounts; then fusermount -u $HOME/personal; else foot -e gocryptfs $HOME/.vault/personal $HOME/personal; fi'",
-    "tooltip": "Click to mount/unmount the encrypted personal vault"
+  "custom/ai-mic": {
+    "exec": "@HOME@/bin/ai-mic-preview",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9,
+    "on-click": "@HOME@/bin/ai-mic toggle",
+    "on-click-right": "qs ipc -c shell call panels toggle mic",
+    "tooltip": true
+  },
+  "custom/rec": {
+    "exec": "@HOME@/bin/rec preview",
+    "return-type": "json",
+    "interval": 1,
+    "signal": 11,
+    "on-click": "@HOME@/bin/rec toggle",
+    "on-click-right": "qs ipc -c shell call panels toggle rec",
+    "tooltip": true
+  },
+  "custom/idle": {
+    "exec": "@HOME@/bin/state-preview lid",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 12,
+    "on-click": "@HOME@/bin/lid-keep toggle",
+    "tooltip": true
+  },
+  "custom/nightlight": {
+    "exec": "@HOME@/bin/state-preview nightlight",
+    "return-type": "json",
+    "interval": 30,
+    "on-click": "@HOME@/bin/nightlight",
+    "tooltip": true
+  },
+  "custom/notif-preview": {
+    "exec": "@HOME@/bin/notif-preview",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "qs ipc -c shell call panels toggle notifs",
+    "tooltip": true
   }
 }

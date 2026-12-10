@@ -7,6 +7,8 @@ import "ActionPanel.qml"
 ActionPanel {
     id: p
     title: "power"
+    align: "left"
+    alignX: 9
     cardWidth: 340
 
     actions: [

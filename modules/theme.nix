@@ -19,7 +19,6 @@ in
     ".config/hypr/hyprland.conf".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ../dotfiles/hypr/hyprland.conf);
     ".config/hypr/hyprpaper.conf".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ../dotfiles/hypr/hyprpaper.conf);
     ".config/waybar/config".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ../dotfiles/waybar/config);
-    ".config/waybar/config-bottom".text = builtins.replaceStrings [ "@HOME@" ] [ home ] (builtins.readFile ../dotfiles/waybar/config-bottom);
     ".config/hypr/hypridle.conf".source = ../dotfiles/hypr/hypridle.conf;
     ".config/hypr/hyprlock.conf".source = ../dotfiles/hypr/hyprlock.conf;
     ".config/hypr/wallpaper.png".source = ../dotfiles/hypr/wallpaper.png;

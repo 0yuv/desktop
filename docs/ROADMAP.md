@@ -1,8 +1,8 @@
 # Roadmap: the desktop shell
 
 Where this repo is going. The current state is a working, agnostic NixOS + Home Manager
-desktop: Hyprland, two Waybar instances, quickshell panels for every menu, foot, yore
-for the local stack. The goal
+desktop: Hyprland, one Waybar, quickshell panels for every menu, foot, yore for the
+local stack. The goal
 is a coherent, fast, futuristic desktop that feels like an instrument panel: quiet
 synthesized sound feedback, fast fades, monochrome minimal, everything declarative.
 
@@ -33,7 +33,7 @@ no input lag, survives a dogfooding day):
 
 | Slot | Now | Trial | Notes |
 |---|---|---|---|
-| Bar/shell | waybar x2 + quickshell panels | quickshell for the bars too | Panels already run on it; the bars are the remaining waybar pieces |
+| Bar/shell | waybar + quickshell panels | quickshell for the bar too | Panels already run on it; the bar is the remaining waybar piece |
 | Launcher | quickshell panel | fuzzel trial | The panel works and is wired to keys and bar clicks; fuzzel only if it earns the swap |
 | Notifications | custom scripts | swaync | Proper center + panel |
 | Terminal | foot | keep | Already the right answer |

@@ -8,7 +8,7 @@ import "BasePanel.qml"
 // The launcher: type to filter, arrows to move, Enter to open. Three sources:
 // installed applications (default), open windows (mode "windows"), and PATH
 // commands (mode "cmd"). Styled as a bar segment: 28 px rows, hairline rules,
-// 12 px monospace.
+// 11 px monospace.
 BasePanel {
     id: p
     property bool open: false
@@ -16,6 +16,8 @@ BasePanel {
     visible: open
     cardWidth: 520
     cardHeight: 420
+    align: "left"
+    alignX: 40
 
     // Item list, rebuilt when the query or mode changes.
     property var items: []
@@ -96,7 +98,7 @@ BasePanel {
     // Search row, same height as a bar module.
     TextInput {
         id: search
-        x: 12; y: 0; width: parent.width - 24; height: P.barHeight
+        x: P.pad; y: 0; width: parent.width - 2 * P.pad; height: P.barHeight
         verticalAlignment: TextInput.AlignVCenter
         color: P.fg
         selectionColor: P.dimmer
@@ -127,7 +129,7 @@ BasePanel {
         id: list
         x: 0; y: P.barHeight + 1
         width: parent.width
-        height: parent.height - P.barHeight - 23
+        height: parent.height - P.barHeight - 1 - 21
         clip: true
         model: p.items
         currentIndex: -1
@@ -142,18 +144,18 @@ BasePanel {
                 width: 2; height: parent.height; color: P.accent
             }
             Text {
-                x: 12; width: parent.width - 140
+                x: P.pad; width: parent.width - 130
                 anchors.verticalCenter: parent.verticalCenter
                 color: index === list.currentIndex ? P.hover : P.text
-                font.family: P.font; font.pixelSize: 12
+                font.family: P.font; font.pixelSize: 11
                 elide: Text.ElideRight
                 text: modelData.label
             }
             Text {
-                anchors.right: parent.right; anchors.rightMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: P.pad
                 anchors.verticalCenter: parent.verticalCenter
                 visible: (modelData.sub || "") !== ""
-                color: P.dimmer; font.family: P.font; font.pixelSize: 10
+                color: P.dimmer; font.family: P.font; font.pixelSize: 9
                 elide: Text.ElideLeft
                 text: modelData.sub
             }
@@ -167,9 +169,9 @@ BasePanel {
     }
 
     // Footer: hints, quiet.
-    Rectangle { x: 0; y: parent.height - 22; width: parent.width; height: 1; color: P.hair }
+    Rectangle { x: 0; y: parent.height - 21; width: parent.width; height: 1; color: P.hair }
     Text {
-        x: 12; y: parent.height - 16
+        x: P.pad; y: parent.height - 15
         color: P.dimmer; font.family: P.font; font.pixelSize: 9
         text: (p.mode === "windows" ? "enter switch" : p.mode === "cmd" ? "enter run" : "enter open") + " · esc close"
     }

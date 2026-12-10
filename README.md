@@ -71,8 +71,8 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
 ## The shell
 
 - **Hyprland**, tiling, monochrome, fast fades. Config in `dotfiles/hypr/`.
-- **Waybar**, two instances: a top bar (workspaces, network, battery, clock) and a
-  bottom bar (voice, mic, media, idle, nightlight, notifications).
+- **Waybar**, one bar: launcher, session, yore voice, mic, recording, lid-stay,
+  nightlight, notifications, network, battery, clock.
 - **foot** terminal, **quickshell** panels for every menu (launcher, power, voice,
   notifications, microphone, clipboard, recording), invoked from keys or the bars.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),

@@ -3,39 +3,39 @@ import Quickshell
 import "../Palette.js" as P
 import "BasePanel.qml"
 
-// A list of actions, styled like a bar segment: 28 px rows, 12 px monospace,
-// hairline separators, a 2 px accent on the active row, and a footer of hints.
+// A list of actions in the bar's language: 28 px rows, 11 px monospace, the
+// same hairline rules and 2 px accent as the bar, padding matching a module.
 BasePanel {
     id: p
     property bool open: false
     visible: open
     // [{ label, sub, run }]
     property var actions: []
-    property int rowHeight: 28
+    property int rowHeight: P.rowHeight
     property int maxRows: 10
     property string title: ""
     property string note: ""
     property string hint: "enter run · esc close"
 
     // Height follows the content and caps at maxRows, so small menus are small.
-    cardHeight: P.barHeight + 22 + Math.min(Math.max(p.actions.length, 1), p.maxRows) * p.rowHeight
+    cardHeight: P.barHeight + 21 + Math.min(Math.max(p.actions.length, 1), p.maxRows) * rowHeight
 
-    // Title row, same height and weight as a bar module.
+    // Title row, the same height as a bar module.
     Rectangle {
         x: 0; y: 0; width: parent.width; height: P.barHeight
         color: "transparent"
         Text {
-            x: 12; anchors.verticalCenter: parent.verticalCenter
+            x: P.pad; anchors.verticalCenter: parent.verticalCenter
             color: P.dim; font.family: P.font; font.pixelSize: 10
             text: p.title
         }
         Text {
-            anchors.right: parent.right; anchors.rightMargin: 12
+            anchors.right: parent.right; anchors.rightMargin: P.pad
             anchors.verticalCenter: parent.verticalCenter
             visible: p.note !== ""
-            width: parent.width - 110
+            width: parent.width - 130
             horizontalAlignment: Text.AlignRight
-            color: P.dimmer; font.family: P.font; font.pixelSize: 10
+            color: P.dimmer; font.family: P.font; font.pixelSize: 9
             elide: Text.ElideLeft
             text: p.note
         }
@@ -46,7 +46,7 @@ BasePanel {
         id: list
         x: 0; y: P.barHeight + 1
         width: parent.width
-        height: parent.height - P.barHeight - 23
+        height: parent.height - P.barHeight - 1 - 21
         clip: true
         model: p.actions
         currentIndex: p.actions.length > 0 ? 0 : -1
@@ -67,18 +67,18 @@ BasePanel {
                 width: 2; height: parent.height; color: P.accent
             }
             Text {
-                x: 12; width: parent.width - 140
+                x: P.pad; width: parent.width - 130
                 anchors.verticalCenter: parent.verticalCenter
                 color: index === list.currentIndex ? P.hover : P.text
-                font.family: P.font; font.pixelSize: 12
+                font.family: P.font; font.pixelSize: 11
                 elide: Text.ElideRight
                 text: modelData.label
             }
             Text {
-                anchors.right: parent.right; anchors.rightMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: P.pad
                 anchors.verticalCenter: parent.verticalCenter
                 visible: (modelData.sub || "") !== ""
-                color: P.dimmer; font.family: P.font; font.pixelSize: 10
+                color: P.dimmer; font.family: P.font; font.pixelSize: 9
                 elide: Text.ElideLeft
                 text: modelData.sub || ""
             }
@@ -91,10 +91,10 @@ BasePanel {
         }
     }
 
-    // Footer: hints, quiet.
-    Rectangle { x: 0; y: parent.height - 22; width: parent.width; height: 1; color: P.hair }
+    // Footer: hints, quiet, same hairline as a module divider.
+    Rectangle { x: 0; y: parent.height - 21; width: parent.width; height: 1; color: P.hair }
     Text {
-        x: 12; y: parent.height - 16
+        x: P.pad; y: parent.height - 15
         color: P.dimmer; font.family: P.font; font.pixelSize: 9
         text: p.hint
     }

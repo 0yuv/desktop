@@ -5,7 +5,7 @@ Generated 2026-12-07 from live state. Update it whenever a service, command, or
 keybind changes; a stale copy of this file is worse than none.
 
 - OS: NixOS with Home Manager; the flake lives in `~/.config/home-manager`.
-- Session: Hyprland (Wayland), Waybar top + bottom, foot terminal, quickshell panels
+- Session: Hyprland (Wayland), one Waybar, foot terminal, quickshell panels
   (launcher, power, voice, notifications, microphone, clipboard, recording).
 - Machine specifics (GPU, battery device, display names) are host facts and change
   per install; the commands below are the parts that stay the same.
@@ -36,8 +36,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 
 | Unit | What it does | Logs |
 |---|---|---|
-| `waybar-top.service` | Top bar | `journalctl --user -u waybar-top` |
-| `waybar-bottom.service` | Bottom bar (yore-voice, mic, rec, music, idle, nightlight, notif) | `-u waybar-bottom` |
+| `waybar-top.service` | The bar: launcher, session, yore, mic, rec, lid, night, notifications, network, battery | `journalctl --user -u waybar-top` |
 | `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
@@ -76,13 +75,13 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 
 **shell / desktop**
 `anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` ·
-`vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
+`lid-keep` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
 `power-saver` · `ws-nav`
 
 **bar modules (called by Waybar; not usually typed)**
-`music-preview` · `state-preview` · `notif-preview` ·
+`state-preview` · `notif-preview` ·
 `notif-refresh-state` · `notif-listener` · `ai-mic` · `ai-mic-preview` ·
-`rec`
+`rec` · `yore-voice-preview`
 
 **system / recovery**
 `wifi-rescue` (RTL8852BE recovery) · `hostel-portal` · `hypr-config-reload` ·
@@ -106,7 +105,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 | Super + R | application launcher |
 | Super + W | window switcher |
 | Super + Ctrl + V | clipboard panel |
-| Super + Escape | power panel |
+| Super + Escape | session (power) panel |
 | Super + Q | close window |
 | Super + 1..9 | workspace |
 | Super + Shift + 1..9 | send window to workspace |
@@ -180,5 +179,5 @@ skill for the exact inclusion rules.
 - The OpenRouter key is still the `CHANGEME` placeholder; voice summaries and the
   WhatsApp agent's model calls need a real key.
 - The panels (launcher, power, voice, notifications, mic, clipboard, recording) run on
-  quickshell; the bars are still Waybar. A full shell replacement is roadmap phase P2,
-  trialled in TTY2 only.
+  quickshell and drop from the bar; the bar itself is still Waybar. A full bar
+  replacement is roadmap phase P2, trialled in TTY2 only.
