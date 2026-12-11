@@ -19,10 +19,10 @@ in
       Type=Application
       Name=spaces
       Comment=A canvas of nodes
-      Exec=%h/bin/spaces %f
-      Icon=%h/.local/share/icons/spaces.svg
+      Exec=${home}/bin/spaces %f
+      Icon=${home}/.local/share/icons/spaces.svg
       Terminal=false
-      Categories=Office;Utility;
+      Categories=Utility;
       MimeType=application/json;
     '';
     # The notification listener plays this path when a notification arrives.
