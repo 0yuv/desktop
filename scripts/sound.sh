@@ -5,6 +5,7 @@
 #                            error, record_start, record_stop, lock, unlock, startup)
 #   sound toggle             master switch: mute or unmute every event
 #   sound toggle-event <ev>  enable or disable one event
+#   sound preview            play every event in sequence (auditioning)
 #   sound list               events and their state
 #   sound status             master state
 #
@@ -43,6 +44,14 @@ case "${1:-}" in
     ;;
   status)
     if muted; then echo "muted"; else echo "unmuted"; fi
+    ;;
+  preview)
+    for f in "$DIR"/*.wav; do
+      ev="$(basename "$f" .wav)"
+      printf '%s\n' "$ev"
+      pw-play --volume="$VOLUME" "$f" >/dev/null 2>&1
+      sleep 0.55
+    done
     ;;
   list)
     for f in "$DIR"/*.wav; do
