@@ -40,9 +40,10 @@ no input lag, survives a dogfooding day):
 | UI sounds | in-house pack | keep | CC0, reproducible from `scripts/gen-sounds.py`, toggles + master switch |
 | Animations | defaults | tune | Fast fades 120-220 ms, no slides; skip blur on the 610M iGPU |
 
-**P3. Aesthetics.** The sound layer (pw-play per event, master kill-switch keybind,
-per-event toggles), animation tuning, and the design tokens distilled from the private
-Pinterest collection into `themes/tokens.nix` and `docs/DESIGN.md`.
+**P3. Aesthetics.** Done: the sound layer (CC0 pack, master kill-switch on
+Super+Alt+S, per-event toggles) and `docs/DESIGN.md` with the live tokens; animations
+tuned to fast fades. Remaining: fold the tokens into `themes/tokens.nix` so the CSS can
+be generated from one source instead of hand-written.
 
 **P4. Window manager ladder.** Hyprland config + official plugins, then a custom C++
 plugin, then a fork under a nix overlay if needed. A from-scratch wlroots compositor is
