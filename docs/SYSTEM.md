@@ -39,6 +39,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, battery | `journalctl --user -u waybar-top` |
 | `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
 | `sound-daemon.service` | Interface sounds from Hyprland events (workspace/open/close) | `-u sound-daemon` |
+| `yore-dash.service` | yore dashboard on http://127.0.0.1:8899 | `-u yore-dash` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
 | `battery-monitor.service` | Read-only battery JSONL sampler | `-u battery-monitor` |

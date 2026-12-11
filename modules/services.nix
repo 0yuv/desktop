@@ -104,6 +104,23 @@ in
     };
   };
 
+  # yore dashboard: a localhost view of the observer's live state and services.
+  systemd.user.services."yore-dash" = {
+    Unit = {
+      Description = "yore dashboard on localhost:8899";
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${home}/bin/yore-dash";
+      Restart = "always";
+      RestartSec = 3;
+      Nice = 10;
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
+
   # yana: Hermes Agent gateway — WhatsApp control that drives an agent runtime
   # through ~/bin/yore-hands (a symlink into ~/dev/yore). Secrets live outside the store in
   # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.
