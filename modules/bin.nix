@@ -20,6 +20,10 @@ in
     "bin/awake" = { source = ../scripts/awake.sh; executable = true; };
     "bin/sound" = { source = ../scripts/sound.sh; executable = true; };
     "bin/sound-daemon" = { source = ../scripts/sound-daemon.py; executable = true; };
+    # spaces: the canvas app lives in its dev repo; this is the launcher wrapper.
+    "bin/spaces" = {
+      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/spaces/run.sh";
+    };
     "bin/nightlight" = { source = ../scripts/nightlight.sh; executable = true; };
     "bin/anim-toggle" = { source = ../scripts/anim-toggle.sh; executable = true; };
     "bin/power-saver" = { source = ../scripts/power-saver.sh; executable = true; };

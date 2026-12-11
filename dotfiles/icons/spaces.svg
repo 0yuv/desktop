@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- spaces: a small node graph -->
+  <g fill="none" stroke="#e8eaed" stroke-width="2">
+    <circle cx="16" cy="20" r="6"/>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="40" cy="44" r="7"/>
+    <circle cx="14" cy="50" r="4"/>
+    <path d="M22 18 L41 15"/>
+    <path d="M20 26 L36 38"/>
+    <path d="M17 46 L34 46"/>
+    <path d="M45 19 L41 37"/>
+  </g>
+</svg>

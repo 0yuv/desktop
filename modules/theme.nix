@@ -13,6 +13,18 @@ in
     ".config/foot".source = ../dotfiles/foot;
     ".config/quickshell/shell".source = ../shell;
     ".local/share/sounds/shell".source = ../sounds;
+    ".local/share/icons/spaces.svg".source = ../dotfiles/icons/spaces.svg;
+    ".local/share/applications/spaces.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=spaces
+      Comment=A canvas of nodes
+      Exec=%h/bin/spaces %f
+      Icon=%h/.local/share/icons/spaces.svg
+      Terminal=false
+      Categories=Office;Utility;
+      MimeType=application/json;
+    '';
     # The notification listener plays this path when a notification arrives.
     ".local/share/sounds/notif.wav".source = ../sounds/notification.wav;
 
