@@ -13,6 +13,8 @@ in
     ".config/foot".source = ../dotfiles/foot;
     ".config/quickshell/shell".source = ../shell;
     ".local/share/sounds/shell".source = ../sounds;
+    # The notification listener plays this path when a notification arrives.
+    ".local/share/sounds/notif.wav".source = ../sounds/notification.wav;
 
     # Hyprland and Waybar configs reference absolute command paths. They carry an
     # @HOME@ placeholder so the repo stays free of personal paths; substitute the
