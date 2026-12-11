@@ -2,6 +2,24 @@
 
 let
   home = config.home.homeDirectory;
+
+  # One token source (themes/tokens.nix) for the bar stylesheet and the panel
+  # palette; templates carry @token@ placeholders.
+  tokens = import ../themes/tokens.nix;
+  tokenNames = builtins.attrNames tokens;
+  subst = text:
+    builtins.replaceStrings
+      (map (k: "@${k}@") tokenNames)
+      (map (k: toString tokens.${k}) tokenNames)
+      text;
+  paletteJs = subst (builtins.readFile ../shell/Palette.js.in);
+  quickshellShell = pkgs.runCommand "quickshell-shell" { } ''
+    mkdir -p $out
+    cp -r ${../shell}/. $out/
+    chmod -R u+w $out
+    rm -f $out/Palette.js $out/Palette.js.in
+    cp ${pkgs.writeText "Palette.js" paletteJs} $out/Palette.js
+  '';
 in
 {
   # Cat-A pure-static configs managed by Home Manager (read-only symlinks into the
@@ -9,9 +27,9 @@ in
   # are left as real files (sysbackup covers them) because those apps write their
   # own config dirs at runtime.
   home.file = {
-    ".config/waybar/style.css".source = ../dotfiles/waybar/style.css;
+    ".config/waybar/style.css".text = subst (builtins.readFile ../themes/style.css.in);
     ".config/foot".source = ../dotfiles/foot;
-    ".config/quickshell/shell".source = ../shell;
+    ".config/quickshell/shell".source = quickshellShell;
     ".local/share/sounds/shell".source = ../sounds;
     ".local/share/icons/spaces.svg".source = ../dotfiles/icons/spaces.svg;
     ".local/share/applications/spaces.desktop".text = ''

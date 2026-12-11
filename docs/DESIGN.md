@@ -1,6 +1,8 @@
 # DESIGN: the shell's language
 
-The tokens below are the whole visual and interaction language. The bar (`dotfiles/waybar/style.css`),
+The tokens below are the whole visual and interaction language, and they live in
+`themes/tokens.nix`; the bar stylesheet and the panel palette are generated from it
+(`themes/style.css.in`, `shell/Palette.js.in`). The bar (`dotfiles/waybar/style.css`),
 the panels (`shell/Palette.js`), the lock screen (`dotfiles/hypr/hyprlock.conf`) and the greeter
 stylesheet all draw from this set; changing one of them without the others is the usual way a
 surface starts looking foreign. Values here are the live ones.

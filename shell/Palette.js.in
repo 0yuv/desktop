@@ -1,0 +1,24 @@
+.pragma library
+
+// Tokens lifted from dotfiles/waybar/style.css so panels and bars speak the
+// same language: same background family, hairline borders, square corners,
+// monospace type.
+var bg     = "@bg@"
+var panel  = "@panel@"
+var fg     = "@fg@"
+var text   = "@text@"
+var dim    = "@dim@"
+var dimmer = "@dimmer@"
+var hover  = "@hover@"
+var border = "@border@"
+var hair   = "@hair@"
+var wash   = "@wash@"
+var accent = "@accent@"
+var font   = "@font@"
+
+// Bar height, so panels sit flush against the bar edge.
+var barHeight = @barHeight@
+
+// Shared metrics: one rhythm for every panel.
+var pad = @pad@
+var rowHeight = @rowHeight@

@@ -3,17 +3,17 @@
 * {
   border: none;
   border-radius: 0;
-  font-family: "DejaVu Sans Mono", monospace;
+  font-family: @fontStack@;
   font-size: 11px;
   font-weight: 400;
   min-height: 0;
 }
 
 window#waybar {
-  background-color: rgba(11, 13, 18, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: @barTop@;
+  border: 1px solid @border@;
   border-radius: 0;
-  color: #b0b5bb;
+  color: @text@;
   box-shadow: none;
   transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -25,35 +25,35 @@ window#waybar {
 }
 
 #workspaces button {
-  color: #6f767e;
+  color: @wsDim@;
   padding: 0 8px;
   margin: 4px 1px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
   background-color: transparent;
-  font-family: "DejaVu Sans Mono", monospace;
+  font-family: @fontStack@;
   font-size: 10px;
   box-shadow: none;
   transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 #workspaces button.active {
-  color: #e8eaed;
+  color: @fg@;
   background-color: transparent;
-  border-bottom: 2px solid #e8eaed;
+  border-bottom: 2px solid @fg@;
   box-shadow: none;
 }
 
 #workspaces button:hover {
-  color: #f0f2f5;
+  color: @hover@;
   background-color: transparent;
-  border-bottom-color: rgba(255, 255, 255, 0.35);
+  border-bottom-color: @hoverLine@;
 }
 
 #workspaces button.urgent {
-  color: #ff5c8a;
+  color: @urgent@;
   background-color: transparent;
-  border-bottom: 2px solid #ff5c8a;
+  border-bottom: 2px solid @urgent@;
 }
 
 #clock,
@@ -71,21 +71,21 @@ window#waybar {
 #custom-nightlight,
 #custom-yore-voice {
   padding: 0 9px;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid @hair@;
   border-radius: 0;
   transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 #clock {
-  font-family: "DejaVu Sans Mono", monospace;
-  color: #e8eaed;
+  font-family: @fontStack@;
+  color: @fg@;
   border-right: none;
 }
 
 #custom-lock,
 #custom-apps,
 #custom-yore-voice {
-  color: #9aa0a6;
+  color: @dim@;
 }
 
 #network:hover,
@@ -103,27 +103,27 @@ window#waybar {
 #custom-nightlight:hover,
 
 #custom-yore-voice:hover {
-  color: #f0f2f5;
+  color: @hover@;
   background-color: transparent;
 }
 
 #network.disconnected {
-  color: #ff5c8a;
+  color: @urgent@;
 }
 
 #pulseaudio.muted {
-  color: #5c636b;
+  color: @dimmer@;
 }
 
 #battery.warning {
-  color: #ffd166;
-  border-bottom: 1px solid rgba(255, 209, 102, 0.55);
+  color: @warning@;
+  border-bottom: 1px solid @warningSoft@;
 }
 
 #battery.critical {
-  color: #ff5c8a;
+  color: @urgent@;
   background-color: transparent;
-  border-bottom: 1px solid rgba(255, 92, 138, 0.65);
+  border-bottom: 1px solid @urgentSoft@;
 }
 
 #custom-notif-preview.empty,
@@ -133,7 +133,7 @@ window#waybar {
 #custom-rec.off,
 #custom-idle.off,
 #custom-nightlight.off {
-  color: #5c636b;
+  color: @dimmer@;
 }
 
 #custom-notif-preview.has-notifs,
@@ -141,7 +141,7 @@ window#waybar {
 #custom-rec.on,
 #custom-idle.on,
 #custom-nightlight.on {
-  color: #e8eaed;
+  color: @fg@;
 }
 
 #custom-ai-mic.recording,
@@ -149,41 +149,41 @@ window#waybar {
 #custom-idle.on,
 #custom-nightlight.on {
   background-color: transparent;
-  border-bottom: 2px solid #e8eaed;
+  border-bottom: 2px solid @fg@;
   box-shadow: none;
 }
 
 #custom-ai-mic.always-on {
-  border-bottom: 2px solid #5c636b;
+  border-bottom: 2px solid @dimmer@;
 }
 
 /* yore voice: dim when idle, bright when a response waits. */
 #custom-yore-voice.idle {
-  color: #5c636b;
+  color: @dimmer@;
 }
 
 #custom-yore-voice.working {
-  color: #9aa0a6;
+  color: @dim@;
 }
 
 #custom-yore-voice.pending {
-  color: #e8eaed;
-  border-bottom: 2px solid #e8eaed;
+  color: @fg@;
+  border-bottom: 2px solid @fg@;
   background-color: transparent;
   box-shadow: none;
 }
 
 #custom-yore-voice.muted {
-  color: #5c636b;
-  border-bottom: 2px solid #5c636b;
+  color: @dimmer@;
+  border-bottom: 2px solid @dimmer@;
 }
 
 tooltip {
-  background-color: rgba(11, 13, 18, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: @tooltipBg@;
+  border: 1px solid @tooltipBorder@;
   border-radius: 0;
 }
 
 tooltip label {
-  color: #e8eaed;
+  color: @fg@;
 }

@@ -41,9 +41,9 @@ no input lag, survives a dogfooding day):
 | Animations | defaults | tune | Fast fades 120-220 ms, no slides; skip blur on the 610M iGPU |
 
 **P3. Aesthetics.** Done: the sound layer (CC0 pack, master kill-switch on
-Super+Alt+S, per-event toggles) and `docs/DESIGN.md` with the live tokens; animations
-tuned to fast fades. Remaining: fold the tokens into `themes/tokens.nix` so the CSS can
-be generated from one source instead of hand-written.
+Super+Alt+S, per-event toggles), `docs/DESIGN.md`, fast-fade animations, and
+`themes/tokens.nix` generating both `style.css` and the panel `Palette.js` from one
+source (build-verified byte-identical to the hand-written versions).
 
 **P4. Window manager ladder.** Hyprland config + official plugins, then a custom C++
 plugin, then a fork under a nix overlay if needed. A from-scratch wlroots compositor is
