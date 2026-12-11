@@ -65,7 +65,7 @@ systemctl --user disable --now <unit>    # stop and keep it off across reboots
 
 ---
 
-## 3. Commands in `~/bin` (47 scripts)
+## 3. Commands in `~/bin` (50 scripts)
 
 Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
 
@@ -76,7 +76,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 
 **shell / desktop**
 `anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` · `sound` ·
-`awake` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
+`sound-daemon` · `spaces` · `awake` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
 `power-saver` · `ws-nav`
 
 **bar modules (called by Waybar; not usually typed)**
