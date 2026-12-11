@@ -37,7 +37,7 @@ no input lag, survives a dogfooding day):
 | Launcher | quickshell panel | fuzzel trial | The panel works and is wired to keys and bar clicks; fuzzel only if it earns the swap |
 | Notifications | custom scripts | swaync | Proper center + panel |
 | Terminal | foot | keep | Already the right answer |
-| UI sounds | none | in-house pack | Synthesized with numpy, CC0, quiet sci-fi character |
+| UI sounds | in-house pack | keep | CC0, reproducible from `scripts/gen-sounds.py`, toggles + master switch |
 | Animations | defaults | tune | Fast fades 120-220 ms, no slides; skip blur on the 610M iGPU |
 
 **P3. Aesthetics.** The sound layer (pw-play per event, master kill-switch keybind,

@@ -84,6 +84,26 @@ in
     };
   };
 
+  # Interface sounds: workspace/open/close blips from the Hyprland event socket.
+  # The player owns the mute state, so the daemon stays policy-free.
+  systemd.user.services."sound-daemon" = {
+    Unit = {
+      Description = "Interface sounds from Hyprland events";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${home}/bin/sound-daemon";
+      Restart = "always";
+      RestartSec = 2;
+      Nice = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # yana: Hermes Agent gateway — WhatsApp control that drives an agent runtime
   # through ~/bin/yore-hands (a symlink into ~/dev/yore). Secrets live outside the store in
   # ~/.config/hermes/env (chmod 600); see ~/dev/yana/README.md.

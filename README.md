@@ -75,8 +75,10 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
   lid close keeps running), nightlight, notifications, network, battery, clock.
 - **foot** terminal, **quickshell** panels for every menu (launcher, power, voice,
   notifications, microphone, clipboard, recording), invoked from keys or the bars.
+- **Sounds**: a synthesized interface pack (quiet blips) for workspaces, windows, and
+  the login; `Super+Alt+S` mutes it. Regenerate with `scripts/gen-sounds.py`.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),
-  notification listener, battery monitor, backup timer.
+  notification listener, battery monitor, backup timer, interface sounds.
 
 `docs/SYSTEM.md` lists every service and command with what it does and how to roll
 it back. See it before touching anything.

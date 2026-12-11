@@ -38,6 +38,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 |---|---|---|
 | `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, battery | `journalctl --user -u waybar-top` |
 | `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
+| `sound-daemon.service` | Interface sounds from Hyprland events (workspace/open/close) | `-u sound-daemon` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
 | `battery-monitor.service` | Read-only battery JSONL sampler | `-u battery-monitor` |
@@ -74,7 +75,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 `yore-voice-preview` · `yore-say` · `yore-hands`
 
 **shell / desktop**
-`anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` ·
+`anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` · `sound` ·
 `awake` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
 `power-saver` · `ws-nav`
 
@@ -106,6 +107,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 | Super + W | window switcher |
 | Super + Ctrl + V | clipboard panel |
 | Super + Escape | session (power) panel |
+| Super + Alt + S | mute or unmute interface sounds |
 | Super + Q | close window |
 | Super + 1..9 | workspace |
 | Super + Shift + 1..9 | send window to workspace |
