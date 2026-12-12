@@ -30,6 +30,13 @@ class SummarizeTest(unittest.TestCase):
         self.assertIsNone(power.summarize([10.0], 5.0, None)["est_runtime_h"])
 
 
+class DeltaTest(unittest.TestCase):
+    def test_delta_is_positive_when_later_window_draws_less(self):
+        self.assertAlmostEqual(power.delta_pct(12.0, 9.6), 20.0)
+        self.assertAlmostEqual(power.delta_pct(10.0, 10.0), 0.0)
+        self.assertEqual(power.delta_pct(0.0, 5.0), 0.0)
+
+
 class BatteryTest(unittest.TestCase):
     def test_reads_capacity_status_and_watts(self):
         with tempfile.TemporaryDirectory() as tmp:

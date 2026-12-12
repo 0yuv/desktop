@@ -233,6 +233,67 @@ def summarize(watts: list[float], seconds: float, capacity_delta: int | None,
     }
 
 
+def record(label: str, result: dict) -> None:
+    entry = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "label": label,
+        **result,
+    }
+    DATA.parent.mkdir(parents=True, exist_ok=True)
+    with DATA.open("a") as fh:
+        fh.write(json.dumps(entry) + "\n")
+
+
+def delta_pct(before: float, after: float) -> float:
+    """Percent less power the later window draws (positive = saving)."""
+    if not before:
+        return 0.0
+    return (before - after) / before * 100
+
+
+def ab(seconds: float, deep: bool) -> int:
+    """Measure baseline, then save mode, restore, and report the delta."""
+    if ac_online():
+        print("on wall power; unplug for the A/B", file=sys.stderr)
+        return 2
+    if load_state().get("active"):
+        save_off()
+
+    first = battery()
+    baseline = sample_window(seconds)
+    last = battery()
+    base = summarize(baseline, seconds,
+                     (first["capacity"] - last["capacity"]) if first and last else None,
+                     (last or {}).get("energy_wh"))
+    if not base.get("samples"):
+        print("no discharging samples captured", file=sys.stderr)
+        return 1
+    record("baseline", base)
+
+    save_on(deep)
+    try:
+        first = battery()
+        saving = sample_window(seconds)
+        last = battery()
+        saved = summarize(saving, seconds,
+                          (first["capacity"] - last["capacity"]) if first and last else None,
+                          (last or {}).get("energy_wh"))
+    finally:
+        save_off()
+
+    if not saved.get("samples"):
+        print("save window captured no discharging samples", file=sys.stderr)
+        return 1
+    record("save", saved)
+
+    drop = delta_pct(base["avg_w"], saved["avg_w"])
+    print(f"baseline   {base['avg_w']:>6} W  ({base['samples']} samples)")
+    print(f"save mode  {saved['avg_w']:>6} W  ({saved['samples']} samples)")
+    print(f"delta      {drop:+.1f}%  (target 20%)")
+    print("target met" if drop >= 20 else "target not met yet")
+    return 0
+
+
 def measure(label: str, seconds: float, allow_ac: bool) -> int:
     if ac_online() and not allow_ac:
         print("on wall power; unplug or pass --allow-ac", file=sys.stderr)
@@ -248,14 +309,7 @@ def measure(label: str, seconds: float, allow_ac: bool) -> int:
     if not result.get("samples"):
         print("no discharging samples captured", file=sys.stderr)
         return 1
-    record = {
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "label": label,
-        **result,
-    }
-    DATA.parent.mkdir(parents=True, exist_ok=True)
-    with DATA.open("a") as fh:
-        fh.write(json.dumps(record) + "\n")
+    record(label, result)
     print(
         f"{label}: {result['avg_w']} W average over {result['samples']} samples "
         f"({result['min_w']}-{result['max_w']} W), capacity {delta if delta is not None else '—'}%"
@@ -341,6 +395,9 @@ def main(argv: list[str]) -> int:
     sp.add_argument("--label", default="current")
     sp.add_argument("--seconds", type=float, default=60.0)
     sp.add_argument("--allow-ac", action="store_true")
+    sp = sub.add_parser("ab")
+    sp.add_argument("--seconds", type=float, default=90.0)
+    sp.add_argument("--deep", action="store_true")
     args = ap.parse_args(argv)
 
     if args.cmd == "status":
@@ -357,6 +414,8 @@ def main(argv: list[str]) -> int:
         return save_off() if load_state().get("active") else save_on(args.deep)
     if args.cmd == "measure":
         return measure(args.label, args.seconds, args.allow_ac)
+    if args.cmd == "ab":
+        return ab(args.seconds, args.deep)
     return 2
 
 

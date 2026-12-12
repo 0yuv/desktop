@@ -40,6 +40,11 @@ that is not discharging, and stores the window in
 `~/.local/share/power/measurements.jsonl`. `compare` prints the last two windows and
 the delta; positive means the later window draws less.
 
+`power ab --seconds 90` does the whole controlled test in one go: baseline with save
+mode off, save mode on for the same window, then restore (in a `finally`, so an
+interrupt still restores), and it prints the delta against the 20% target. It refuses
+on wall power because charging current makes the numbers meaningless.
+
 Caveats, stated plainly:
 
 - Brightness is the largest lever and the easiest to measure wrong. Compare windows
