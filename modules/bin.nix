@@ -18,6 +18,7 @@ in
     "bin/opacity-toggle" = { source = ../scripts/opacity-toggle.sh; executable = true; };
     "bin/idle-toggle" = { source = ../scripts/idle-toggle.sh; executable = true; };
     "bin/awake" = { source = ../scripts/awake.sh; executable = true; };
+    "bin/bt" = { source = ../scripts/bt.sh; executable = true; };
     "bin/sound" = { source = ../scripts/sound.sh; executable = true; };
     "bin/sound-daemon" = { source = ../scripts/sound-daemon.py; executable = true; };
     # spaces: the canvas app lives in its dev repo; this is the launcher wrapper.

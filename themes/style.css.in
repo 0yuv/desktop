@@ -58,7 +58,8 @@ window#waybar {
 
 #clock,
 #network,
-#bluetooth,
+#custom-bluetooth,
+#custom-bluetooth,
 #battery,
 #pulseaudio,
 #backlight,
@@ -89,7 +90,8 @@ window#waybar {
 }
 
 #network:hover,
-#bluetooth:hover,
+#custom-bluetooth:hover,
+#custom-bluetooth:hover,
 #battery:hover,
 #pulseaudio:hover,
 #backlight:hover,

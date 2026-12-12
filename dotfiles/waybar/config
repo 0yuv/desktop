@@ -17,7 +17,7 @@
     "custom/nightlight",
     "custom/notif-preview",
     "network",
-    "bluetooth",
+    "custom/bluetooth",
     "battery",
     "pulseaudio",
     "backlight",
@@ -51,14 +51,13 @@
     "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
     "tooltip-format-disconnected": "Disconnected"
   },
-  "bluetooth": {
-    "format": "blt on",
-    "format-off": "blt off",
-    "format-no-controller": "blt off",
-    "format-connected": "blt up",
-    "on-click": "foot -e bluetuith",
-    "tooltip-format": "{controller_alias} ({status})",
-    "tooltip-format-connected": "{controller_alias}\n{device_enumerate}"
+  "custom/bluetooth": {
+    "exec": "bt",
+    "interval": 10,
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": true,
+    "on-click": "foot -e bluetuith"
   },
   "battery": {
     "interval": 30,

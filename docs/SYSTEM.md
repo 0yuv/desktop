@@ -36,7 +36,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 
 | Unit | What it does | Logs |
 |---|---|---|
-| `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, battery | `journalctl --user -u waybar-top` |
+| `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, bluetooth, battery | `journalctl --user -u waybar-top` |
 | `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
 | `sound-daemon.service` | Interface sounds from Hyprland events (workspace/open/close) | `-u sound-daemon` |
 | `yore-dash.service` | yore dashboard on http://127.0.0.1:8899 | `-u yore-dash` |
@@ -51,6 +51,13 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `hermes-agent.service` | WhatsApp agent gateway (drives yore-hands) | `-u hermes-agent` |
 | `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
 | `battery-report.timer` | Periodic battery report | `-u battery-report` |
+
+**The bar's bluetooth button** is a custom module (`scripts/bt.sh`), not waybar's
+built-in one. The built-in module blocks ~25 s on BlueZ's object manager and then
+segfaults the whole bar when bluetoothd is wedged (observed 2026-12-12:
+`GetManagedObjects` never returned, waybar restarted 75 times). The custom module
+bounds every call at 2 s and degrades to `blt ?` instead. If bluetooth ever wedges
+again, `sudo systemctl restart bluetooth` is the recovery.
 
 **yore-watch (senses):** the always-on event observer, enabled and running. Appends to
 `~/.local/share/yore/events.jsonl`. Capture can be paused any time with `yore logging off`
