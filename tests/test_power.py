@@ -62,7 +62,8 @@ class AbFlowTest(unittest.TestCase):
         finally:
             for name, fn in saved.items():
                 setattr(power, name, fn)
-        self.assertEqual(calls, ["baseline", "on", "save", "off"])
+        # save_off runs in the finally before the result is recorded.
+        self.assertEqual(calls, ["baseline", "on", "off", "save"])
         self.assertFalse(state["on"])
 
 
