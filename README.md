@@ -1,7 +1,7 @@
 # desktop
 
 My NixOS desktop as one declarative config: Home Manager, Hyprland, a monochrome
-two-bar shell, and the small services that make it work. Clone it, change one
+one-bar shell, and the small services that make it work. Clone it, change one
 username, rebuild.
 
 ![the desktop](docs/img/01-desktop.png)

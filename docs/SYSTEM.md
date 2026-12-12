@@ -47,6 +47,8 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `hyprpaper.service` | Wallpaper | `-u hyprpaper` |
 | `hypr-config-reload.service` | Repairs the iPad headless layout after Hyprland reloads | `-u hypr-config-reload` |
 | `ipad-display.service` | iPad virtual display + Sunshine workspace layout | `-u ipad-display` |
+| `sunshine.service` | Streaming host for the iPad display | `-u sunshine` |
+| `yore-watch.service` | yore's always-on event observer (senses) | `-u yore-watch` |
 | `hostel-portal.service` | Captive-portal auto-login on disconnect | `-u hostel-portal` |
 | `hermes-agent.service` | WhatsApp agent gateway (drives yore-hands) | `-u hermes-agent` |
 | `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
@@ -73,7 +75,7 @@ systemctl --user disable --now <unit>    # stop and keep it off across reboots
 
 ---
 
-## 3. Commands in `~/bin` (50 scripts)
+## 3. Commands in `~/bin` (51 scripts)
 
 Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
 
