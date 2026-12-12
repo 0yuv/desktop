@@ -38,32 +38,31 @@ class DeltaTest(unittest.TestCase):
 
 
 class AbFlowTest(unittest.TestCase):
-    def test_ab_measures_then_restores_even_with_an_exception_path(self):
+    def test_ab_alternates_cycles_and_always_restores(self):
         state = {"on": False}
         calls: list[str] = []
         saved = {name: getattr(power, name) for name in
-                 ("ac_online", "load_state", "save_on", "save_off", "sample_window",
-                  "battery", "record")}
+                 ("ac_online", "load_state", "save_on", "save_off", "window", "record")}
         try:
             power.ac_online = lambda: False
             power.load_state = lambda: {"active": False}
-            power.battery = lambda: {"capacity": 90, "status": "Discharging",
-                                     "power_w": 10.0, "energy_wh": 50.0}
 
-            def sample(seconds, interval=5.0):
-                return [9.6, 9.6, 9.6] if state["on"] else [12.0, 12.0, 12.0]
+            def win(seconds, interval=5.0):
+                return {"integrated_w": 9.6 if state["on"] else 12.0, "avg_w": 12.0,
+                        "samples": 1}
 
-            power.sample_window = sample
-            power.save_on = lambda deep=False: (calls.append("on"), state.update(on=True))
+            power.window = win
+            power.save_on = lambda deep=False: (calls.append("on"),
+                                                state.update(on=True))
             power.save_off = lambda: (calls.append("off"), state.update(on=False))
             power.record = lambda label, result: calls.append(label)
 
-            self.assertEqual(power.ab(1.0, False), 0)
+            self.assertEqual(power.ab(1.0, False, cycles=2), 0)
         finally:
             for name, fn in saved.items():
                 setattr(power, name, fn)
-        # save_off runs in the finally before the result is recorded.
-        self.assertEqual(calls, ["baseline", "on", "off", "save"])
+        # Per cycle: measure baseline, record it, save on, measure, restore, record.
+        self.assertEqual(calls, ["baseline", "on", "off", "save"] * 2)
         self.assertFalse(state["on"])
 
 

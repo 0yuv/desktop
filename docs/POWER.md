@@ -2,9 +2,11 @@
 
 The desktop's battery saver and its measurement, in one command: `power`.
 
-The goal is a real 20% cut in average draw on battery. That is a target, not a
-promise: the only honest proof is `power compare` on this machine, under the same
-workload. So the tool measures first and remembers what it changed.
+The goal was a real 20% cut in average draw on battery. The first controlled run
+(2026-12-12, daily profile, 2 alternating 90-second windows, integrated energy)
+measured **7.49 W → 6.28 W, a 16.2% cut** at idle. That is the number; it is short of
+20% and it is not dressed up. A deeper profile and a longer run can be measured any
+time with `power ab --deep --cycles 2`.
 
 ## Save mode
 
@@ -40,10 +42,12 @@ that is not discharging, and stores the window in
 `~/.local/share/power/measurements.jsonl`. `compare` prints the last two windows and
 the delta; positive means the later window draws less.
 
-`power ab --seconds 90` does the whole controlled test in one go: baseline with save
-mode off, save mode on for the same window, then restore (in a `finally`, so an
-interrupt still restores), and it prints the delta against the 20% target. It refuses
-on wall power because charging current makes the numbers meaningless.
+`power ab` does the whole controlled test in one go: alternating baseline and save
+windows (two cycles by default), restoring in a `finally` so an interrupt still
+restores, and reporting the median delta. It uses integrated energy — charge lost
+times voltage over the window — because instantaneous watts swing with a single
+process starting. It refuses on wall power because charging current makes the numbers
+meaningless.
 
 Caveats, stated plainly:
 

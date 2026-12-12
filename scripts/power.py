@@ -51,6 +51,13 @@ def sh(cmd: list[str], timeout: float = 3.0) -> str:
     return out.stdout.strip()
 
 
+def load1() -> float | None:
+    try:
+        return float(Path("/proc/loadavg").read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def read_int(path: Path) -> int | None:
     try:
         return int(path.read_text().strip())
@@ -84,6 +91,10 @@ def battery() -> dict | None:
             "capacity": capacity,
             "status": status,
             "power_w": round(power_uw / 1e6, 3),
+            "charge_uah": (read_int(entry / "charge_now")
+                           if (entry / "charge_now").exists()
+                           else read_int(entry / "energy_now")),
+            "voltage_uv": read_int(entry / "voltage_now"),
             "energy_wh": round(energy_wh, 2) if energy_wh else None,
         }
     return None
@@ -216,6 +227,43 @@ def sample_window(seconds: float, interval: float = 5.0) -> list[float]:
     return watts
 
 
+def window(seconds: float, interval: float = 5.0) -> dict:
+    """One measurement window: instantaneous watts plus integrated energy.
+
+    The integrated figure is the honest one: charge lost times voltage over the
+    elapsed time. Instantaneous readings swing with a single process starting.
+    """
+    started = time.monotonic()
+    first = battery()
+    watts: list[float] = []
+    deadline = started + seconds
+    while time.monotonic() < deadline:
+        bat = battery()
+        if bat and bat["status"] == "Discharging":
+            watts.append(bat["power_w"])
+        time.sleep(min(interval, max(0.0, deadline - time.monotonic())))
+    last = battery()
+    elapsed = max(0.001, time.monotonic() - started)
+    integrated = None
+    if first and last and first.get("charge_uah") and last.get("charge_uah"):
+        consumed = first["charge_uah"] - last["charge_uah"]
+        volts = ((first.get("voltage_uv") or 0) + (last.get("voltage_uv") or 0)) / 2 / 1e6
+        if consumed > 0 and volts > 0:
+            integrated = round(consumed / 1e6 * volts / (elapsed / 3600), 2)
+    return {
+        "wall_s": round(elapsed, 1),
+        "samples": len(watts),
+        "avg_w": round(statistics.fmean(watts), 2) if watts else None,
+        "median_w": round(statistics.median(watts), 2) if watts else None,
+        "min_w": min(watts) if watts else None,
+        "max_w": max(watts) if watts else None,
+        "integrated_w": integrated,
+        "load1": load1(),
+        "capacity": (last or {}).get("capacity"),
+        "energy_wh": (last or {}).get("energy_wh"),
+    }
+
+
 def summarize(watts: list[float], seconds: float, capacity_delta: int | None,
               energy_wh: float | None = None) -> dict:
     if not watts:
@@ -251,44 +299,48 @@ def delta_pct(before: float, after: float) -> float:
     return (before - after) / before * 100
 
 
-def ab(seconds: float, deep: bool) -> int:
-    """Measure baseline, then save mode, restore, and report the delta."""
+def ab(seconds: float, deep: bool, cycles: int = 1) -> int:
+    """Alternate baseline and save windows, then compare integrated draw.
+
+    Alternating cancels slow drift (background load, thermal state); the median
+    of each condition is reported. Aborts if wall power returns mid-run.
+    """
     if ac_online():
         print("on wall power; unplug for the A/B", file=sys.stderr)
         return 2
     if load_state().get("active"):
         save_off()
 
-    first = battery()
-    baseline = sample_window(seconds)
-    last = battery()
-    base = summarize(baseline, seconds,
-                     (first["capacity"] - last["capacity"]) if first and last else None,
-                     (last or {}).get("energy_wh"))
-    if not base.get("samples"):
-        print("no discharging samples captured", file=sys.stderr)
+    rows: dict[str, list[dict]] = {"baseline": [], "save": []}
+    for cycle in range(cycles):
+        if ac_online():
+            print("wall power returned; aborting", file=sys.stderr)
+            return 3
+        base = window(seconds)
+        rows["baseline"].append(base)
+        record("baseline", base)
+        save_on(deep)
+        try:
+            saved = window(seconds)
+        finally:
+            save_off()
+        rows["save"].append(saved)
+        record("save", saved)
+
+    def representative(condition: str) -> float | None:
+        values = [r["integrated_w"] for r in rows[condition] if r.get("integrated_w")]
+        if not values:
+            return None
+        return statistics.median(values)
+
+    base_w = representative("baseline")
+    save_w = representative("save")
+    if base_w is None or save_w is None:
+        print("no complete energy windows captured", file=sys.stderr)
         return 1
-    record("baseline", base)
-
-    save_on(deep)
-    try:
-        first = battery()
-        saving = sample_window(seconds)
-        last = battery()
-        saved = summarize(saving, seconds,
-                          (first["capacity"] - last["capacity"]) if first and last else None,
-                          (last or {}).get("energy_wh"))
-    finally:
-        save_off()
-
-    if not saved.get("samples"):
-        print("save window captured no discharging samples", file=sys.stderr)
-        return 1
-    record("save", saved)
-
-    drop = delta_pct(base["avg_w"], saved["avg_w"])
-    print(f"baseline   {base['avg_w']:>6} W  ({base['samples']} samples)")
-    print(f"save mode  {saved['avg_w']:>6} W  ({saved['samples']} samples)")
+    drop = delta_pct(base_w, save_w)
+    print(f"baseline   {base_w:>6} W integrated ({len(rows['baseline'])} windows)")
+    print(f"save mode  {save_w:>6} W integrated ({len(rows['save'])} windows)")
     print(f"delta      {drop:+.1f}%  (target 20%)")
     print("target met" if drop >= 20 else "target not met yet")
     return 0
@@ -396,7 +448,8 @@ def main(argv: list[str]) -> int:
     sp.add_argument("--seconds", type=float, default=60.0)
     sp.add_argument("--allow-ac", action="store_true")
     sp = sub.add_parser("ab")
-    sp.add_argument("--seconds", type=float, default=90.0)
+    sp.add_argument("--seconds", type=float, default=120.0)
+    sp.add_argument("--cycles", type=int, default=2)
     sp.add_argument("--deep", action="store_true")
     args = ap.parse_args(argv)
 
@@ -415,7 +468,7 @@ def main(argv: list[str]) -> int:
     if args.cmd == "measure":
         return measure(args.label, args.seconds, args.allow_ac)
     if args.cmd == "ab":
-        return ab(args.seconds, args.deep)
+        return ab(args.seconds, args.deep, args.cycles)
     return 2
 
 
