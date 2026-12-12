@@ -42,7 +42,7 @@ One family everywhere: `DejaVu Sans Mono`.
 ## Geometry
 
 - Square corners (`border-radius: 0`), one-pixel hairlines, never shadows.
-- Bar height 28 px; panel rows 28 px; panels drop flush from the bar edge and use a 9 px
+- Bar height 28 px; panel rows 28 px; panels rise flush from the bar edge and use a 9 px
   inner padding (the bar's module padding).
 - Panels size to their content and cap at ten rows.
 

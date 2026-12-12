@@ -192,5 +192,5 @@ skill for the exact inclusion rules.
 - The OpenRouter key is still the `CHANGEME` placeholder; voice summaries and the
   WhatsApp agent's model calls need a real key.
 - The panels (launcher, power, voice, notifications, mic, clipboard, recording) run on
-  quickshell and drop from the bar; the bar itself is still Waybar. A full bar
+  quickshell and rise from the bar; the bar itself is still Waybar. A full bar
   replacement is roadmap phase P2, trialled in TTY2 only.

@@ -3,14 +3,14 @@ import Quickshell
 import Quickshell.Wayland
 import "../Palette.js" as P
 
-// A section panel that extends the bar: it sits flush against the bar edge,
+// A section panel that extends the bottom bar: it sits flush above it,
 // uses the same background, hairline rules, and monospace scale, and anchors
 // beside the module that opened it (left column, right column, or centered).
 PanelWindow {
     id: win
 
     // "top" hangs from the top bar, "bottom" rises from the bottom bar.
-    property string edge: "top"
+    property string edge: "bottom"
     // "left", "right", or "center", measured from the screen edge.
     property string align: "center"
     property int alignX: P.pad

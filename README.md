@@ -30,7 +30,7 @@ Tiling, keyboard-first, monochrome:
 
 ![tiling layout](docs/img/02-tiling.png)
 
-The launcher is a panel that drops from the bar:
+The launcher is a panel that rises from the bottom bar:
 
 ![launcher](docs/img/03-launcher.png)
 
