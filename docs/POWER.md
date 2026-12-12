@@ -5,8 +5,9 @@ The desktop's battery saver and its measurement, in one command: `power`.
 The goal was a real 20% cut in average draw on battery. The first controlled run
 (2026-12-12, daily profile, 2 alternating 90-second windows, integrated energy)
 measured **7.49 W → 6.28 W, a 16.2% cut** at idle. That is the number; it is short of
-20% and it is not dressed up. A deeper profile and a longer run can be measured any
-time with `power ab --deep --cycles 2`.
+20% and it is not dressed up. A single interrupted deep cycle measured 7.70 W →
+5.78 W (**24.9%**) — indicative only, because one pair is not a full run; confirm
+with `power ab --deep --cycles 2`.
 
 ## Save mode
 
