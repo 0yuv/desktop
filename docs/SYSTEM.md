@@ -72,7 +72,7 @@ systemctl --user disable --now <unit>    # stop and keep it off across reboots
 
 ---
 
-## 3. Commands in `~/bin` (49 scripts)
+## 3. Commands in `~/bin` (48 scripts)
 
 Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
 
