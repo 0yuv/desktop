@@ -6,7 +6,6 @@ in
 {
   # Commands land in ~/bin via sessionPath. Local sources live in ../scripts/ so
   # sysbackup picks them up with the rest of the home-manager source; the yore and
-  # battery-monitor commands are out-of-store symlinks into their dev repos.
   home.file = {
     # Omarchy-port scripts (executable).
     "bin/shot-region" = { source = ../scripts/shot-region.sh; executable = true; };
@@ -19,6 +18,7 @@ in
     "bin/idle-toggle" = { source = ../scripts/idle-toggle.sh; executable = true; };
     "bin/awake" = { source = ../scripts/awake.sh; executable = true; };
     "bin/bt" = { source = ../scripts/bt.sh; executable = true; };
+    "bin/power" = { source = ../scripts/power.py; executable = true; };
     "bin/sound" = { source = ../scripts/sound.sh; executable = true; };
     "bin/sound-daemon" = { source = ../scripts/sound-daemon.py; executable = true; };
     # spaces: the canvas app lives in its dev repo; this is the launcher wrapper.
@@ -27,7 +27,6 @@ in
     };
     "bin/nightlight" = { source = ../scripts/nightlight.sh; executable = true; };
     "bin/anim-toggle" = { source = ../scripts/anim-toggle.sh; executable = true; };
-    "bin/power-saver" = { source = ../scripts/power-saver.sh; executable = true; };
     "bin/clip" = { source = ../scripts/clip.sh; executable = true; };
     "bin/state-preview" = { source = ../scripts/state-preview.sh; executable = true; };
 
@@ -94,18 +93,6 @@ in
     # Keep the iPad headless layout repaired after Hyprland reloads its config.
     "bin/hypr-config-reload" = { source = ../scripts/hypr-config-reload.py; executable = true; };
 
-    # Battery usage monitor (dev source in ~/dev/battery-monitor, git-backed).
-    # Out-of-store symlinks keep the dev files live without copying them into the
-    # Nix store; editing them does not require a rebuild (restart the service).
-    "bin/battery-monitor" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/monitor.py";
-    };
-    "bin/battery-monitor-dash" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/dashboard.py";
-    };
-    "bin/battery-report" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${home}/dev/battery-monitor/report.py";
-    };
 
     # Daily backup safety net (snapshot + push; excludes commits + syncthing).
     "bin/backup-sequence" = { source = ../scripts/backup-sequence.sh; executable = true; };

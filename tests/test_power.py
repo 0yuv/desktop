@@ -1,0 +1,62 @@
+"""Tests for the power tool's pure parts (no live Hyprland or battery needed)."""
+
+from __future__ import annotations
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+SPEC = Path(__file__).resolve().parent.parent / "scripts" / "power.py"
+spec = importlib.util.spec_from_file_location("power", SPEC)
+power = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(power)
+
+
+class SummarizeTest(unittest.TestCase):
+    def test_average_and_range(self):
+        result = power.summarize([8.0, 10.0, 12.0], 30.0, 1, energy_wh=50.0)
+        self.assertEqual(result["samples"], 3)
+        self.assertEqual(result["avg_w"], 10.0)
+        self.assertEqual(result["median_w"], 10.0)
+        self.assertEqual((result["min_w"], result["max_w"]), (8.0, 12.0))
+        self.assertEqual(result["est_runtime_h"], 5.0)
+
+    def test_empty_window(self):
+        self.assertEqual(power.summarize([], 30.0, None), {"samples": 0})
+
+    def test_no_energy_means_no_runtime_estimate(self):
+        self.assertIsNone(power.summarize([10.0], 5.0, None)["est_runtime_h"])
+
+
+class BatteryTest(unittest.TestCase):
+    def test_reads_capacity_status_and_watts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bat = Path(tmp) / "BAT0"
+            bat.mkdir()
+            (bat / "capacity").write_text("63\n")
+            (bat / "status").write_text("Discharging\n")
+            (bat / "current_now").write_text("1000000\n")
+            (bat / "voltage_now").write_text("12000000\n")
+            original = power.POWER_SUPPLY
+            power.POWER_SUPPLY = Path(tmp)
+            try:
+                info = power.battery()
+            finally:
+                power.POWER_SUPPLY = original
+        self.assertEqual(info["capacity"], 63)
+        self.assertEqual(info["status"], "Discharging")
+        self.assertAlmostEqual(info["power_w"], 12.0)
+
+
+class LeversTest(unittest.TestCase):
+    def test_every_lever_has_an_off_and_on_value(self):
+        for option, (label, off, on) in power.LEVERS.items():
+            self.assertTrue(option)
+            self.assertTrue(label)
+            self.assertEqual((off, on), ("false", "true"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -42,8 +42,6 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `yore-dash.service` | yore dashboard on http://127.0.0.1:8899 | `-u yore-dash` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
-| `battery-monitor.service` | Read-only battery JSONL sampler | `-u battery-monitor` |
-| `battery-monitor-dash.service` | Battery dashboard on localhost:8901 | `-u battery-monitor-dash` |
 | `hyprpaper.service` | Wallpaper | `-u hyprpaper` |
 | `hypr-config-reload.service` | Repairs the iPad headless layout after Hyprland reloads | `-u hypr-config-reload` |
 | `ipad-display.service` | iPad virtual display + Sunshine workspace layout | `-u ipad-display` |
@@ -52,7 +50,6 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `hostel-portal.service` | Captive-portal auto-login on disconnect | `-u hostel-portal` |
 | `hermes-agent.service` | WhatsApp agent gateway (drives yore-hands) | `-u hermes-agent` |
 | `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
-| `battery-report.timer` | Periodic battery report | `-u battery-report` |
 
 **The bar's bluetooth button** is a custom module (`scripts/bt.sh`), not waybar's
 built-in one. The built-in module blocks ~25 s on BlueZ's object manager and then
@@ -75,7 +72,7 @@ systemctl --user disable --now <unit>    # stop and keep it off across reboots
 
 ---
 
-## 3. Commands in `~/bin` (51 scripts)
+## 3. Commands in `~/bin` (49 scripts)
 
 Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where offered.
 
@@ -87,7 +84,7 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 **shell / desktop**
 `anim-toggle` · `gaps-toggle` · `opacity-toggle` · `nightlight` · `idle-toggle` · `sound` ·
 `sound-daemon` · `spaces` · `awake` · `vol` · `bright` · `clip` · `shot` · `shot-region` · `wallpaper` ·
-`power-saver` · `ws-nav`
+`power` · `ws-nav`
 
 **bar modules (called by Waybar; not usually typed)**
 `state-preview` · `notif-preview` ·
@@ -100,10 +97,15 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 `opencode-v1-wrapper` · `bb-type-watcher`
 
 **monitoring**
-`battery-monitor` · `battery-monitor-dash` · `battery-report` · `backup-sequence` ·
+`backup-sequence` ·
 `yore-watch`
 
 ---
+
+**Power saver:** `power status`, `power save on|off [--deep]`, `power measure
+--label X`, `power compare`, `power levers`. Details and the measurement method:
+`docs/POWER.md`. Battery percentage itself stays a waybar module; yore's senses
+record capacity, status, and wall power in its event log.
 
 ## 4. Keybinds (Hyprland, 97 total)
 
@@ -151,7 +153,6 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 | TTS model | `~/.local/share/kokoro/` |
 | OpenRouter key | `~/.config/yore/openrouter.key` (or `~/.config/hermes/env`) |
 | Hermes env | `~/.config/hermes/env` (chmod 600) |
-| Battery JSONL | `~/.local/share/battery-monitor/` |
 | System snapshot backup | `~/dev/sysbackup/` (remote `0yuv/sysbackup`, private) |
 
 Never in any repo: keys, tokens, bank/government IDs. `~/syncthing/` is off-limits to

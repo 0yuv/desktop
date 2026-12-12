@@ -17,7 +17,7 @@ modules/
   packages.nix    the installed tools
   theme.nix       hyprland/waybar configs, cursor, wallpaper seeding
   bin.nix         ~/bin commands (symlinked from scripts/)
-  services.nix    systemd user services (yore, notifications, battery, ...)
+  services.nix    systemd user services (yore, notifications, power, ...)
   bar.nix         the two waybar instances
   env.nix         PATH, session vars, bash
 dotfiles/         hypr, waybar, foot configs (with @HOME@ placeholders)
@@ -78,7 +78,7 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
 - **Sounds**: a synthesized interface pack (quiet blips) for workspaces, windows, and
   the login; `Super+Alt+S` mutes it. Regenerate with `scripts/gen-sounds.py`.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),
-  notification listener, battery monitor, backup timer, interface sounds.
+  notification listener, power saver, backup timer, interface sounds.
 
 `docs/SYSTEM.md` lists every service and command with what it does and how to roll
 it back. See it before touching anything.
