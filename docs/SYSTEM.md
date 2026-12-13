@@ -111,6 +111,10 @@ Models in `~/.local/share/ai-mic/models/`:
 | `ggml-small.en.bin` (466 MB) | final pass, default | RTF 0.29–0.33, ~770 MB RSS, the accurate one ("Ryzen processor", "real-time factor") |
 | `ggml-base.en.bin` (148 MB) | fallback + live pass | RTF 0.10–0.12 final, ~1.6 s per 2.5 s chunk live, ~300 MB RSS |
 
+A quantized `ggml-small.en-q5_1.bin` was measured for the live pass and rejected: 6.36 s
+per 2.5 s chunk versus 1.93 s for `base.en`, with worse wording ("half, past 9"). The
+live pass stays on `base.en`; the final pass stays on the accurate `small.en`.
+
 While recording, `ai-mic-live.sh` (shipped beside `ai-mic`) decodes ~2.5 s chunks with
 the fast model and rewrites `~/.cache/ai-mic-live.txt` (one update per chunk, ≈2.5 s,
 never faster than 2/s); near-silent chunks are skipped, the decoder is `nice`d and
