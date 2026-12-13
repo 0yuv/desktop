@@ -80,7 +80,7 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
 - **Sounds**: short synthesized clicks only, on bar actions and notifications; workspace
   switches and new windows are silent. `Super+Alt+S` mutes it. Regenerate with
   `scripts/gen-sounds.py`.
-- **Windows** slide-fade in and out; layers and workspaces cross-fade. No pop-in scaling.
+- **Windows** fade in and out at a fixed size (no pop-in scaling); layers and workspaces cross-fade.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),
   notification listener, power saver, backup timer, interface sounds.
 

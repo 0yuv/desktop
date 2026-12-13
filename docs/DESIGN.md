@@ -49,7 +49,7 @@ One family everywhere: `DejaVu Sans Mono`.
 ## Motion
 
 - `cubic-bezier(0.23, 1, 0.32, 1)` (easeOutQuint), 120-220 ms, on colour and opacity only.
-- Windows slide-fade (no pop-in scaling); layers and workspaces cross-fade.
+- Windows fade at a fixed size (no pop-in scaling); layers and workspaces cross-fade.
 - No blur on the 610M iGPU except the lock screen's one blurred screenshot pass.
 
 ## Sound

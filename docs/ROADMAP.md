@@ -41,8 +41,7 @@ no input lag, survives a dogfooding day):
 | Animations | defaults | tune | Fast fades 120-220 ms, no slides; skip blur on the 610M iGPU |
 
 **P3. Aesthetics.** Done: the sound layer (CC0 pack, master kill-switch on
-Super+Alt+S, per-event toggles, click/return cues only), `docs/DESIGN.md`, slide-fade
-windows with fade-only layers, and `themes/tokens.nix` generating both `style.css` and the panel `Palette.js` from one
+Super+Alt+S, per-event toggles, click/return cues only), `docs/DESIGN.md`, fixed-size fade windows with fade-only layers, and `themes/tokens.nix` generating both `style.css` and the panel `Palette.js` from one
 source (build-verified byte-identical to the hand-written versions).
 
 **P4. Window manager ladder.** Hyprland config + official plugins, then a custom C++
