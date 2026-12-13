@@ -44,7 +44,7 @@
   "network": {
     "interval": 5,
     "format-wifi": "wifi up",
-    "format-ethernet": "eth {ipaddr}",
+    "format-ethernet": "eth up",
     "format-disconnected": "wifi on",
     "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle network",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)",
