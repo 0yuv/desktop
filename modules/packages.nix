@@ -12,6 +12,9 @@
     # Wallpaper processing
     pkgs.imagemagick
 
+    # Page snapshots for spaces' in-canvas web rendering (Qt WebKit)
+    pkgs.wkhtmltopdf
+
     # Cursor fallbacks for GTK/Waybar
     pkgs.adwaita-icon-theme
 
