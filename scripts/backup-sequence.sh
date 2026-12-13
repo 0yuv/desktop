@@ -19,6 +19,10 @@ fail() {
 
 echo "=== $(ts) backup-sequence ===" >> "$LOG"
 
+# 0. Mirror Command Code sessions to local Markdown so transcripts never live
+#    only inside the vendor directory. Incremental; failures never block backup.
+python3 "$HOME/dev/portfolio/scripts/export-sessions.py" >> "$LOG" 2>&1 || true
+
 # 1. Local snapshot (no sudo; excludes vault plaintext / live secrets).
 "$HOME/dev/sysbackup/backup.sh" >> "$LOG" 2>&1 || fail "snapshot (backup.sh)"
 
