@@ -6,9 +6,8 @@ fires `sound <event>` for a small set of events. The player owns the mute state,
 so this daemon never needs to know about it. Reconnects if Hyprland restarts.
 
 Mapping:
-    workspace>>       -> workspace
-    openwindow>>      -> open
     closewindow>>     -> close
+    (workspace switches and new windows are silent by design)
     fullscreen>>0     -> exit fullscreen sound?  no; skipped deliberately
 """
 
@@ -23,8 +22,6 @@ from pathlib import Path
 
 THROTTLE_S = 0.06
 MAP = {
-    "workspace": "workspace",
-    "openwindow": "open",
     "closewindow": "close",
 }
 

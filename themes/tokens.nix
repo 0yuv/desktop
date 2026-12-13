@@ -14,6 +14,8 @@
   border = "rgba(255, 255, 255, 0.08)";
   hair = "rgba(255, 255, 255, 0.06)";
   wash = "rgba(255, 255, 255, 0.05)";
+  hoverBg = "rgba(255, 255, 255, 0.13)";
+  press = "rgba(255, 255, 255, 0.22)";
   hoverLine = "rgba(255, 255, 255, 0.35)";
   tooltipBg = "rgba(11, 13, 18, 0.96)";
   tooltipBorder = "rgba(255, 255, 255, 0.14)";

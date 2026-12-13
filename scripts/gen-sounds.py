@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate the desktop's interface sound pack.
 
-Sci-fi interface palette, not beeps: swept resonant noise (servo and air
-movement), inharmonic metallic pings, short sub thumps, and a little air/space.
-Design rules: no melodies, no musical intervals, nothing above ~7 kHz, a
-downward pitch tendency, fast decay under 250 ms. Everything is deterministic:
-rerun and the WAVs are byte-identical.
+Sharp, subtle, electronic cues: short digital ticks and metallic blips, the kind of
+sound a suit's HUD makes. No noise sweeps, no whooshes, no melodies, no reverb wash.
+Every event is 25-150 ms, band-limited to roughly 300 Hz - 9 kHz, and quiet.
+
+Deterministic: rerun and the WAVs are byte-identical.
 
 Usage: python3 scripts/gen-sounds.py [outdir]
 """
@@ -20,8 +20,8 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 RATE = 48_000
-PEAK = 0.15
-rng = np.random.default_rng(20261211)
+PEAK = 0.12
+rng = np.random.default_rng(20261212)
 
 
 # ---------------------------------------------------------------- primitives
@@ -31,13 +31,13 @@ def t_axis(dur: float) -> np.ndarray:
     return np.arange(int(dur * RATE)) / RATE
 
 
-def adsr(n: int, attack: float, decay: float) -> np.ndarray:
+def decay_env(n: int, attack: float, tau: float) -> np.ndarray:
+    """Very fast attack, exponential decay; tau in seconds."""
+    t = np.arange(n) / RATE
     a = max(1, int(attack * RATE))
-    d = max(1, int(decay * RATE))
-    head = np.linspace(0.0, 1.0, min(a, n), endpoint=False)
-    tail = np.exp(-np.linspace(0.0, 7.0, min(d, n - len(head))))
-    out = np.concatenate([head, tail, np.zeros(max(0, n - len(head) - len(tail)))])
-    return out[:n]
+    env = np.exp(-t / max(tau, 1e-4))
+    env[: min(a, n)] *= np.linspace(0.0, 1.0, min(a, n))
+    return env
 
 
 def band(sig: np.ndarray, lo: float, hi: float, order: int = 4) -> np.ndarray:
@@ -47,51 +47,55 @@ def band(sig: np.ndarray, lo: float, hi: float, order: int = 4) -> np.ndarray:
     return sosfilt(sos, sig)
 
 
-def svf_sweep(dur: float, f_start: float, f_end: float, q: float = 3.5) -> np.ndarray:
-    """Noise through a state-variable band-pass whose centre sweeps.
+def lowpass(sig: np.ndarray, cutoff: float = 9000.0, order: int = 2) -> np.ndarray:
+    sos = butter(order, cutoff, btype="lowpass", fs=RATE, output="sos")
+    return sosfilt(sos, sig)
 
-    This is the servo/air movement sound: no pitch, just moving resonance.
+
+def click(dur: float = 0.004, lo: float = 1800.0, hi: float = 7000.0) -> np.ndarray:
+    """A single crisp transient, no tail: the 'tick' under a control."""
+    n = int(dur * RATE)
+    noise = rng.standard_normal(n) * decay_env(n, 0.0002, dur * 0.35)
+    return band(noise, lo, hi)
+
+
+def blip(freq: float, dur: float, *,
+         bend: float = 1.0, tau: float | None = None,
+         square: float = 0.35, detune: float = 4.0) -> np.ndarray:
+    """A short digital tone with a fast pitch settle.
+
+    `bend` multiplies the frequency at the start (1.0 = flat); it settles to 1.0
+    within a couple of milliseconds, which reads as a 'blip' rather than a note.
     """
     n = int(dur * RATE)
-    x = rng.standard_normal(n)
-    freqs = np.linspace(f_start, f_end, n)
-    low = 0.0
-    bandpass = 0.0
-    out = np.zeros(n)
-    damping = 1.0 / max(0.7, q)
-    for i in range(n):
-        f = 2.0 * np.sin(np.pi * min(freqs[i], RATE / 4.0) / RATE)
-        high = x[i] - low - damping * bandpass
-        bandpass += f * high
-        low += f * bandpass
-        out[i] = bandpass + 0.12 * high
-    peak = np.max(np.abs(out)) + 1e-9
-    return out / peak
+    t = t_axis(dur)
+    glide = freq * (1.0 + (bend - 1.0) * np.exp(-t / 0.004))
+    phase = np.cumsum(glide) / RATE
+    tone = np.sin(2 * np.pi * phase)
+    if square > 0.0:
+        # An odd harmonic, not a raw square: electronic without the game-sound edge.
+        tone = (1.0 - square) * tone + square * np.sin(2 * np.pi * phase * 3.0) * 0.33
+    if detune:
+        cents = 2 ** (detune / 1200.0)
+        tone = 0.5 * tone + 0.5 * np.sin(2 * np.pi * phase * cents)
+    env = decay_env(n, 0.0005, tau if tau is not None else dur * 0.30)
+    return tone * env
 
 
-def inharmonic_ping(f: float, dur: float, ratio: float = 1.41,
-                    index: float = 1.8, detune_cents: float = 3.0) -> np.ndarray:
-    """Metallic, slightly detuned ping (inharmonic FM, not a musical bell)."""
+def metal(freq: float, dur: float, *, ratio: float = 2.41, index: float = 0.9) -> np.ndarray:
+    """Inharmonic two-operator ping: metallic, not musical."""
     n = int(dur * RATE)
-    t = np.arange(n) / RATE
-    detune = 2 ** (detune_cents / 1200.0)
-    mod_env = np.exp(-t * (5.0 / dur))
-    mod = np.sin(2 * np.pi * f * ratio * t) * index * mod_env
-    a = np.sin(2 * np.pi * f * t + mod)
-    b = np.sin(2 * np.pi * f * detune * t + mod * 0.8)
-    return (a + b) * 0.5 * adsr(n, 0.0015, dur * 0.9)
+    t = t_axis(dur)
+    mod = np.sin(2 * np.pi * freq * ratio * t) * index * np.exp(-t / (dur * 0.4))
+    tone = np.sin(2 * np.pi * freq * t + mod)
+    return tone * decay_env(n, 0.0004, dur * 0.28)
 
 
-def sub_thump(f: float = 78.0, dur: float = 0.16) -> np.ndarray:
+def thump(freq: float = 92.0, dur: float = 0.055) -> np.ndarray:
     n = int(dur * RATE)
-    t = np.arange(n) / RATE
-    glide = f * (0.82 + 0.18 * np.exp(-t * 18.0))
-    return np.sin(2 * np.pi * np.cumsum(glide) / RATE) * adsr(n, 0.002, dur * 0.9)
-
-
-def air(dur: float, lo: float = 900.0, hi: float = 4200.0) -> np.ndarray:
-    n = int(dur * RATE)
-    return band(rng.standard_normal(n), lo, hi) * adsr(n, 0.008, dur * 0.9)
+    t = t_axis(dur)
+    glide = freq * (1.0 + 0.10 * np.exp(-t / 0.01))
+    return np.sin(2 * np.pi * np.cumsum(glide) / RATE) * decay_env(n, 0.0008, dur * 0.45)
 
 
 def mix(*parts: tuple[float, np.ndarray]) -> np.ndarray:
@@ -103,20 +107,9 @@ def mix(*parts: tuple[float, np.ndarray]) -> np.ndarray:
     return out
 
 
-def space(x: np.ndarray) -> np.ndarray:
-    """Two short delay taps, damped: a hangar, not a hall."""
-    for delay, gain in ((0.017, 0.18), (0.029, 0.11)):
-        d = int(delay * RATE)
-        if 0 < d < len(x):
-            x = x.copy()
-            x[d:] += x[:-d] * gain
-    return band(x, 80.0, 7000.0, order=2)
-
-
 def finish(x: np.ndarray, gain: float = 1.0) -> np.ndarray:
-    sos = butter(2, 7000.0, btype="lowpass", fs=RATE, output="sos")
-    y = sosfilt(sos, x)
-    y = np.tanh(y * 1.2) / np.tanh(1.2)
+    y = lowpass(x, 9000.0)
+    y = np.tanh(y * 1.1) / np.tanh(1.1)
     peak = float(np.max(np.abs(y))) or 1.0
     return y / peak * gain
 
@@ -125,67 +118,82 @@ def finish(x: np.ndarray, gain: float = 1.0) -> np.ndarray:
 
 
 PACK: dict[str, np.ndarray] = {
-    # A servo tick under the pointer: short resonance, no pitch.
+    # Navigation: one crisp tick, barely there.
     "workspace": finish(mix(
-        (0.0, svf_sweep(0.035, 2600, 900, q=6.0) * 0.6),
-        (0.0, sub_thump(110.0, 0.05) * 0.5),
-    ), gain=0.5),
+        (0.0, click(0.003, 2200.0, 8000.0) * 0.8),
+        (0.0, blip(1900.0, 0.020, bend=1.12, tau=0.006) * 0.35),
+    ), gain=0.42),
 
-    # Open: resonance rising, with a metallic ping that decays immediately.
+    # Open: a dry up-blip with a metallic edge.
     "open": finish(mix(
-        (0.0, svf_sweep(0.10, 600, 2600, q=4.0)),
-        (0.012, inharmonic_ping(300.0, 0.12, ratio=1.41, index=1.4) * 0.5),
+        (0.0, click(0.003, 2000.0, 7000.0) * 0.7),
+        (0.002, blip(1180.0, 0.055, bend=1.35, tau=0.018) * 0.6),
+        (0.004, metal(2360.0, 0.045, ratio=2.41, index=0.6) * 0.25),
     )),
 
-    # Close: the same servo, falling, with a lower ping.
+    # Close: the same idea, downward and lower.
     "close": finish(mix(
-        (0.0, svf_sweep(0.10, 2600, 620, q=4.0)),
-        (0.012, inharmonic_ping(210.0, 0.12, ratio=1.33, index=1.2) * 0.5),
+        (0.0, click(0.003, 1500.0, 6000.0) * 0.6),
+        (0.002, blip(760.0, 0.055, bend=1.18, tau=0.016) * 0.55),
+        (0.003, metal(1520.0, 0.040, ratio=2.23, index=0.5) * 0.2),
     )),
 
-    # Notification: one inorganic ping, no second note.
-    "notification": finish(space(mix(
-        (0.0, inharmonic_ping(740.0, 0.20, ratio=1.41, index=1.6)),
-        (0.0, air(0.02, 2000, 5000) * 0.25),
-    )), gain=0.9),
+    # Notification: one bright, dry ping. No second note.
+    "notification": finish(mix(
+        (0.0, metal(2480.0, 0.110, ratio=2.71, index=0.8) * 0.8),
+        (0.0, click(0.002, 3000.0, 9000.0) * 0.35),
+    ), gain=0.75),
 
-    # Error: two detuned sub pulses and a rasp, not a melody.
+    # Error: two clipped low ticks, not a melody.
     "error": finish(mix(
-        (0.0, sub_thump(96.0, 0.18) * 0.9),
-        (0.0, sub_thump(103.0, 0.18) * 0.7),
-        (0.0, band(rng.standard_normal(int(0.18 * RATE)), 180, 900)
-         * adsr(int(0.18 * RATE), 0.002, 0.14) * 0.35),
+        (0.0, thump(140.0, 0.045) * 0.8),
+        (0.0, blip(220.0, 0.035, bend=1.10, tau=0.010, square=0.6) * 0.5),
+        (0.075, thump(120.0, 0.045) * 0.6),
+        (0.075, blip(196.0, 0.035, bend=1.08, tau=0.010, square=0.6) * 0.4),
     )),
 
-    # Recording: a single servo click, up for start, down for stop.
+    # Recording: a short digital tick, up for start, down for stop.
     "record_start": finish(mix(
-        (0.0, svf_sweep(0.07, 900, 2200, q=7.0)),
-        (0.0, sub_thump(140.0, 0.06) * 0.4),
-    )),
+        (0.0, click(0.003, 2500.0, 8000.0) * 0.7),
+        (0.002, blip(1500.0, 0.040, bend=1.45, tau=0.012) * 0.5),
+    ), gain=0.6),
     "record_stop": finish(mix(
-        (0.0, svf_sweep(0.07, 2200, 900, q=7.0)),
-        (0.0, sub_thump(110.0, 0.07) * 0.45),
-    )),
+        (0.0, click(0.003, 1800.0, 7000.0) * 0.6),
+        (0.002, blip(900.0, 0.040, bend=1.25, tau=0.012) * 0.5),
+    ), gain=0.6),
 
-    # Lock: the hatch: sub thump and a metallic clunk.
-    "lock": finish(space(mix(
-        (0.0, sub_thump(72.0, 0.22)),
-        (0.004, inharmonic_ping(180.0, 0.12, ratio=2.17, index=1.0) * 0.4),
-        (0.0, air(0.03, 700, 2400) * 0.25),
-    )), gain=0.95),
+    # Lock: a low thunk plus a hard metallic tick (the hatch).
+    "lock": finish(mix(
+        (0.0, thump(78.0, 0.075) * 0.9),
+        (0.002, metal(620.0, 0.060, ratio=3.11, index=1.1) * 0.4),
+        (0.0, click(0.004, 900.0, 4500.0) * 0.45),
+    ), gain=0.8),
 
-    # Unlock: air moving, resonance rising, no ping.
-    "unlock": finish(space(mix(
-        (0.0, svf_sweep(0.14, 500, 1800, q=3.0)),
-        (0.02, air(0.10, 1200, 3600) * 0.35),
-    )), gain=0.8),
+    # Unlock: one clean rising blip, no sweep noise.
+    "unlock": finish(mix(
+        (0.0, blip(980.0, 0.070, bend=1.30, tau=0.020) * 0.6),
+        (0.003, metal(1960.0, 0.050, ratio=2.41, index=0.5) * 0.25),
+    ), gain=0.65),
 
-    # Login: a long airy swell with a distant metallic seed.
-    "startup": finish(space(mix(
-        (0.0, svf_sweep(0.40, 260, 1400, q=2.5)),
-        (0.06, air(0.34, 800, 4000) * 0.5),
-        (0.20, inharmonic_ping(392.0, 0.26, ratio=1.41, index=0.9) * 0.25),
-    )), gain=0.85),
+    # Pointer: the smallest possible sharp tick. A control acknowledging the press.
+    "click": finish(mix(
+        (0.0, click(0.002, 2600.0, 9000.0) * 0.9),
+        (0.0, blip(2600.0, 0.012, bend=1.08, tau=0.004, square=0.2) * 0.25),
+    ), gain=0.30),
+
+    # Return/activate: a slightly brighter, short confirmation.
+    "return": finish(mix(
+        (0.0, click(0.002, 1800.0, 8000.0) * 0.7),
+        (0.002, blip(1320.0, 0.030, bend=1.22, tau=0.009) * 0.5),
+        (0.004, metal(2640.0, 0.020, ratio=2.41, index=0.4) * 0.2),
+    ), gain=0.40),
+
+    # Login: a single short blip, no swell.
+    "startup": finish(mix(
+        (0.0, blip(660.0, 0.09, bend=1.22, tau=0.028) * 0.6),
+        (0.010, metal(1320.0, 0.09, ratio=2.41, index=0.7) * 0.3),
+        (0.0, click(0.003, 1200.0, 6000.0) * 0.25),
+    ), gain=0.6),
 }
 
 
@@ -203,7 +211,7 @@ def main(argv: list[str]) -> int:
     out = Path(argv[0]) if argv else Path(__file__).resolve().parent.parent / "sounds"
     out.mkdir(parents=True, exist_ok=True)
     for name, samples in PACK.items():
-        write_wav(out / f"{name}.wav", samples)
+        write_wav(out / (name + ".wav"), samples)
         print(f"{out / (name + '.wav')}  {len(samples) / RATE * 1000:.0f} ms")
     return 0
 

@@ -73,6 +73,7 @@ BasePanel {
 
     function launch(item) {
         if (!item) return
+        Quickshell.execDetached(["bash", "-lc", "sound return"])
         if (item.toplevel) { item.toplevel.activate(); p.dismiss() }
         else if (item.entry) { item.entry.execute(); p.dismiss() }
         else if (item.cmd) {

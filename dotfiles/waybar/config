@@ -46,7 +46,7 @@
     "format-wifi": "wifi up",
     "format-ethernet": "eth {ipaddr}",
     "format-disconnected": "wifi on",
-    "on-click": "foot -e nmtui",
+    "on-click": "@HOME@/bin/sound click; foot -e nmtui",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
     "tooltip-format-disconnected": "Disconnected"
@@ -57,7 +57,7 @@
     "return-type": "json",
     "format": "{}",
     "tooltip": true,
-    "on-click": "foot -e bluetuith"
+    "on-click": "@HOME@/bin/sound click; foot -e bluetuith"
   },
   "battery": {
     "interval": 30,
@@ -69,31 +69,32 @@
     "states": {
       "warning": 30,
       "critical": 15
-    }
+    },
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle power"
   },
   "pulseaudio": {
     "format": "vol {volume}%",
     "format-muted": "vol mute",
-    "on-click": "vol mute-toggle",
-    "on-scroll-up": "vol raise",
-    "on-scroll-down": "vol lower",
+    "on-click": "@HOME@/bin/sound click; vol mute-toggle",
+    "on-scroll-up": "@HOME@/bin/sound click; vol raise",
+    "on-scroll-down": "@HOME@/bin/sound click; vol lower",
     "tooltip": false
   },
   "backlight": {
     "format": "brt {percent}%",
-    "on-scroll-up": "bright +5%",
-    "on-scroll-down": "bright 5%-",
+    "on-scroll-up": "@HOME@/bin/sound click; bright +5%",
+    "on-scroll-down": "@HOME@/bin/sound click; bright 5%-",
     "tooltip": false
   },
   "custom/lock": {
     "format": "lock",
-    "on-click": "qs ipc -c shell call panels toggle power",
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle power",
     "tooltip": "Session menu",
     "tooltip-format": "Session menu"
   },
   "custom/apps": {
     "format": "apps",
-    "on-click": "qs ipc -c shell call panels toggle launcher",
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle launcher",
     "tooltip": false
   },
   "custom/yore-voice": {
@@ -101,7 +102,7 @@
     "return-type": "json",
     "interval": 10,
     "signal": 7,
-    "on-click": "qs ipc -c shell call panels toggle voice",
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle voice",
     "on-click-right": "@HOME@/bin/yore-voice toggle",
     "tooltip": true
   },
@@ -110,7 +111,7 @@
     "return-type": "json",
     "interval": 5,
     "signal": 9,
-    "on-click": "@HOME@/bin/ai-mic toggle",
+    "on-click": "@HOME@/bin/sound click; @HOME@/bin/ai-mic toggle",
     "on-click-right": "qs ipc -c shell call panels toggle mic",
     "tooltip": true
   },
@@ -119,7 +120,7 @@
     "return-type": "json",
     "interval": 1,
     "signal": 11,
-    "on-click": "@HOME@/bin/rec toggle",
+    "on-click": "@HOME@/bin/sound click; @HOME@/bin/rec toggle",
     "on-click-right": "qs ipc -c shell call panels toggle rec",
     "tooltip": true
   },
@@ -128,14 +129,14 @@
     "return-type": "json",
     "interval": 5,
     "signal": 12,
-    "on-click": "@HOME@/bin/awake toggle",
+    "on-click": "@HOME@/bin/sound click; @HOME@/bin/awake toggle",
     "tooltip": true
   },
   "custom/nightlight": {
     "exec": "@HOME@/bin/state-preview nightlight",
     "return-type": "json",
     "interval": 30,
-    "on-click": "@HOME@/bin/nightlight",
+    "on-click": "@HOME@/bin/sound click; @HOME@/bin/nightlight",
     "tooltip": true
   },
   "custom/notif-preview": {
@@ -143,7 +144,7 @@
     "return-type": "json",
     "interval": 5,
     "signal": 8,
-    "on-click": "qs ipc -c shell call panels toggle notifs",
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle notifs",
     "tooltip": true
   }
 }
