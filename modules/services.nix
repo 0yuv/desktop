@@ -4,15 +4,16 @@ let
   home = config.home.homeDirectory;
 in
 {
-  systemd.user.services."hostel-portal" = {
+  systemd.user.services."forti-portal" = {
     Unit = {
-      Description = "Hostel portal auto-login (on disconnect)";
+      Description = "FortiGate captive-portal auto-login (on disconnect)";
       After = [ "network-online.target" ];
       Wants = [ "network-online.target" ];
     };
     Service = {
       Type = "simple";
-      ExecStart = "${home}/bin/hostel-portal";
+      ExecStart = "${pkgs.bash}/bin/bash ${home}/bin/forti-portal";
+      Environment = [ "PATH=${home}/.nix-profile/bin:/run/current-system/sw/bin:/usr/bin:/bin" ];
       Restart = "always";
       RestartSec = 5;
     };

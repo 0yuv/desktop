@@ -30,9 +30,9 @@ in
     "bin/clip" = { source = ../scripts/clip.sh; executable = true; };
     "bin/state-preview" = { source = ../scripts/state-preview.sh; executable = true; };
 
-    # Hostel captive-portal auto-login (event-driven, logs in on disconnect).
-    # Credentials stay OUT of the store in ~/.config/hostel-portal/credentials.
-    "bin/hostel-portal" = { source = ../scripts/hostel-portal.sh; executable = true; };
+    # FortiGate captive-portal auto-login (event-driven, logs in on disconnect).
+    # Credentials stay OUT of the store in ~/.config/forti-portal/credentials.
+    "bin/forti-portal" = { source = ../scripts/forti-portal.sh; executable = true; };
 
     # Wi-Fi emergency recovery for the RTL8852BE that drops off the PCIe bus
     # after an rtw89 firmware hang (no wireless menu in nmtui while offline).

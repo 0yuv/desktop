@@ -47,7 +47,7 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | `ipad-display.service` | iPad virtual display + Sunshine workspace layout | `-u ipad-display` |
 | `sunshine.service` | Streaming host for the iPad display | `-u sunshine` |
 | `yore-watch.service` | yore's always-on event observer (senses) | `-u yore-watch` |
-| `hostel-portal.service` | Captive-portal auto-login on disconnect | `-u hostel-portal` |
+| `forti-portal.service` | FortiGate captive-portal auto-login on disconnect | `-u forti-portal` |
 | `hermes-agent.service` | WhatsApp agent gateway (drives yore-hands) | `-u hermes-agent` |
 | `backup-sequence.timer` | Daily snapshot + push | `-u backup-sequence` |
 
@@ -132,7 +132,7 @@ base.en instead of thrashing). `ai-mic test-live <wav>` replays a wav through th
 pipeline with no microphone.
 
 **system / recovery**
-`hostel-portal` · `hypr-config-reload` ·
+`forti-portal` · `hypr-config-reload` ·
 `ipad-display` · `s10e` · `s10e-control` · `brave-origin` · `obsidian` · `opencode` ·
 `opencode-v1-wrapper` · `bb-type-watcher`
 
