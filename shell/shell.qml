@@ -67,4 +67,12 @@ ShellRoot {
         open: root.active === "rec"
         onDismiss: root.active = ""
     }
+    Network {
+        open: root.active === "network"
+        onDismiss: root.active = ""
+    }
+    Bluetooth {
+        open: root.active === "bluetooth"
+        onDismiss: root.active = ""
+    }
 }

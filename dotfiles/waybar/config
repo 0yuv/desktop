@@ -46,7 +46,7 @@
     "format-wifi": "wifi up",
     "format-ethernet": "eth {ipaddr}",
     "format-disconnected": "wifi on",
-    "on-click": "@HOME@/bin/sound click; foot -e nmtui",
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle network",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}",
     "tooltip-format-disconnected": "Disconnected"
@@ -57,7 +57,7 @@
     "return-type": "json",
     "format": "{}",
     "tooltip": true,
-    "on-click": "@HOME@/bin/sound click; foot -e bluetuith"
+    "on-click": "@HOME@/bin/sound click; qs ipc -c shell call panels toggle bluetooth"
   },
   "battery": {
     "interval": 30,

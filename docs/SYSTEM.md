@@ -37,8 +37,8 @@ Enabled units, and what each does. All live under `systemctl --user`.
 | Unit | What it does | Logs |
 |---|---|---|
 | `waybar-top.service` | The bar: launcher, session, yore, mic, rec, awake, night, notifications, network, bluetooth, battery | `journalctl --user -u waybar-top` |
-| `quickshell.service` | Shell panels: every former menu, one process, anchored to the bars | `-u quickshell` |
-| `sound-daemon.service` | Interface sounds from Hyprland events (workspace/open/close) | `-u sound-daemon` |
+| `quickshell.service` | Shell panels: every former menu, one process, rising from the bar (launcher, power, voice, notifications, mic, clipboard, recording, network, bluetooth) | `-u quickshell` |
+| `sound-daemon.service` | Interface cues: sharp click/return ticks for bar actions and notifications; no workspace or window-open sounds | `-u sound-daemon` |
 | `yore-dash.service` | yore dashboard on http://127.0.0.1:8899 | `-u yore-dash` |
 | `yore-voice.service` | yore's voice layer: announces/summarizes finished agent sessions | `-u yore-voice` |
 | `notif-listener.service` | Single DBus notification owner, feeds the bar + history | `-u notif-listener` |
@@ -57,6 +57,14 @@ segfaults the whole bar when bluetoothd is wedged (observed 2026-12-12:
 `GetManagedObjects` never returned, waybar restarted 75 times). The custom module
 bounds every call at 2 s and degrades to `blt ?` instead. If bluetooth ever wedges
 again, `sudo systemctl restart bluetooth` is the recovery.
+
+**Wi-Fi and Bluetooth are GUI panels** (`Network.qml`, `Bluetooth.qml`) opened from the
+bar, replacing `nmtui` and `bluetuith`. Network lists nearby SSIDs with an in-panel
+password prompt, connects on click, disconnects the active network, and falls back to
+showing the wired connection when no Wi-Fi hardware is present. Bluetooth lists known
+devices, connects/disconnects on click, toggles the radio in the header, and scans for
+10 s; every `nmcli`/`bluetoothctl` call is bounded with `timeout` so a wedged daemon
+cannot hang the shell.
 
 **yore-watch (senses):** the always-on event observer, enabled and running. Appends to
 `~/.local/share/yore/events.jsonl`. Capture can be paused any time with `yore logging off`
@@ -135,8 +143,15 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 
 ## 5. Hardware quirks (host facts)
 
-- Wi-Fi: RTL8852BE — known to drop off the PCIe bus; `wifi-rescue` hardens D3cold and
-  power-management. This is the single most fragile part; if networking dies, run it.
+- Wi-Fi: RTL8852BE — the card can enter PCIe D3hot/D3cold below the driver and vanish
+  from the bus. The root fix is applied in `/etc/nixos/configuration.nix`:
+  `pcie_port_pm=off`, `rtw89_core.disable_ps_mode=1`,
+  `rtw89_pci disable_aspm_l1/l1ss/clkreq`, plus a udev rule that forces
+  `d3cold_allowed=0` on the card (10ec:b85b) and its parent port at every enumeration.
+  Verified applied: `/run/current-system/kernel-params`, `modprobe.d/nixos.conf`,
+  `udev/rules.d/99-local.rules`. On 2026-12-13 the card was absent from `lspci` (a
+  dropout that predates the current boot), so a cold power cycle is needed to confirm
+  recovery. `wifi-rescue` stays only until that is proven.
 - GPU: Radeon 610M (integrated). No discrete GPU; heavy blur/compositor effects cost
   real frames. Keep animations cheap.
 - Display scaling was matched across primary and any extended display on request.
