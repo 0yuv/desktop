@@ -17,8 +17,16 @@ mode = s.get("mode", "stt")
 rec = s.get("recording", False)
 ao = s.get("always_on", False)
 label = modes.get(mode, {}).get("label", mode)
-text = ("rec " if rec else "") + label + (" +" if ao else "")
+live = ""
+if rec:
+    try:
+        live = open(os.path.expanduser("~/.cache/ai-mic-live.txt")).read().strip()
+    except OSError:
+        live = ""
+text = ("rec " if rec else "") + label + (" +" if ao else "") + (" •" if live else "")
 tip = f"ai-mic: {mode} ({modes.get(mode, {}).get('desc', '')})\nleft: toggle  right: switch mode\nrecording={rec} always_on={ao}"
+if live:
+    tip += "\nlive: " + live[-240:]
 cls = "recording" if rec else "idle"
 if ao:
     cls += " always-on"
