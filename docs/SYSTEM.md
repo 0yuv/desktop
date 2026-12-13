@@ -182,9 +182,10 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
   `pcie_port_pm=off`, `rtw89_core.disable_ps_mode=1`,
   `rtw89_pci disable_aspm_l1/l1ss/clkreq`, a udev rule forcing
   `d3cold_allowed=0` **and** `power/control=on` on the card and its port (D3hot
-  was still allowed before), plus the `wifi-guard` service, which watches the
-  kernel log and forces a PCIe secondary-bus reset (`reset_method=bus`) on the
-  first firmware-hang signature. ASPM is already off at the PCI core (FADT
+  was still allowed before). A `wifi-guard` service that watches the kernel log and
+  forces a PCIe secondary-bus reset (`reset_method=bus`) on the first firmware-hang
+  signature is staged in `/tmp/configuration.nix`; it takes effect on the next
+  `nixos-rebuild` (user-owned, interactive sudo). ASPM is already off at the PCI core (FADT
   reports it unsupported). Software cannot make an absent card reappear — cold
   power-off + ~30s power drain. If it recurs: update the HP BIOS (F.10 /
   2024-05-30 installed) or replace the M.2 2230 card with an Intel AX210/AX200.

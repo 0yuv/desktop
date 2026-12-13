@@ -4,13 +4,16 @@
 # Symptoms it fixes: nmtui shows only "back", no wireless menu; `nmcli` has no
 # wifi device; the card is missing from `lspci` after an rtw89 firmware hang.
 #
-# Root cause: the card falls into PCIe D3hot/D3cold, a state below the driver
-# where the crystal/firmware never come back. Reloading the module or a plain
-# PCI rescan often does nothing from there. This script first blocks D3cold on
-# the card and its parent port (so it doesn't happen again), then escalates
-# least -> most invasive to recover a card that is already wedged. It never
-# reboots on its own. The persistent fix lives in configuration.nix (udev rule
-# + pcie_port_pm=off + rtw89 module options); this is the on-demand recovery.
+# Root cause: the rtw89 firmware stops responding during normal operation
+# ("FW does not process h2c registers"), then the chip cannot re-initialise
+# ("xtal si not ready", "mac init fail, ret:-110"). The firmware/crystal latch
+# until the M.2 slot loses power, which is why the card can be missing from
+# lspci until a cold boot. This script first blocks D3cold and endpoint runtime
+# PM so the chip is not handed a power state it cannot leave, then escalates
+# least -> most invasive: rescan, PCIe secondary-bus reset (PERST#), driver
+# reload. It never reboots on its own. The persistent layers live in
+# configuration.nix (udev rule + pcie_port_pm=off + rtw89 module options) and a
+# staged wifi-guard service; this is the on-demand recovery.
 
 set -uo pipefail
 
@@ -56,8 +59,10 @@ wifi_parent() {
   return 1
 }
 
-# Set d3cold_allowed=0 on the card and its parent. This is per-boot state that
-# resets on every enumeration, so it must be re-applied each time.
+# Set d3cold_allowed=0 and power/control=on on the card and its parent. Both are
+# per-boot state that resets on every enumeration, so they must be re-applied
+# each time. power/control=on also blocks the D3hot runtime-suspend that
+# d3cold_allowed alone leaves open.
 block_d3cold() {
   local d
   for d in $(wifi_pci) $(wifi_parent); do
@@ -65,6 +70,8 @@ block_d3cold() {
     [ -e "/sys/bus/pci/devices/$d/d3cold_allowed" ] || continue
     echo 0 > "/sys/bus/pci/devices/$d/d3cold_allowed" 2>/dev/null \
       && say "Blocked D3cold on $d" || true
+    echo on > "/sys/bus/pci/devices/$d/power/control" 2>/dev/null \
+      && say "Runtime PM off on $d" || true
   done
 }
 
@@ -100,14 +107,6 @@ harden() {
   fi
   block_d3cold
 
-  # Session stand-in for pcie_port_pm=off: the parent port runtime-suspending
-  # its subtree is what produced "D3hot to D0, device inaccessible".
-  for p in $(wifi_parent); do
-    [ -n "$p" ] || continue
-    echo on > "/sys/bus/pci/devices/$p/power/control" 2>/dev/null \
-      && say "Parent port $p runtime PM disabled (this session)"
-  done
-
   if [ "$NO_RELOAD" -eq 0 ]; then
     section "Reloading rtw89 driver (wifi blips ~15-30s)"
     for m in rtw89_8852be rtw89_8852b rtw89_8852b_common rtw89_pci rtw89_core; do
@@ -133,6 +132,7 @@ harden() {
   p=$(wifi_parent)
   say "d3cold card    : $(cat "/sys/bus/pci/devices/$(wifi_pci | head -n1)/d3cold_allowed" 2>/dev/null || echo n/a)  (want 0)"
   say "d3cold parent  : $(cat "/sys/bus/pci/devices/$p/d3cold_allowed" 2>/dev/null || echo n/a)  (want 0)"
+  say "card PM        : $(cat "/sys/bus/pci/devices/$(wifi_pci | head -n1)/power/control" 2>/dev/null || echo n/a)  (want on)"
   say "parent PM      : $(cat "/sys/bus/pci/devices/$p/power/control" 2>/dev/null || echo n/a)  (want on)"
   say "disable_ps_mode: $(cat /sys/module/rtw89_core/parameters/disable_ps_mode 2>/dev/null || echo n/a)  (want Y)"
   nm_wifi_connected && say "Wi-Fi is up." \
@@ -205,13 +205,21 @@ else
 fi
 [ -n "$(wifi_pci)" ] && nm_wifi_connected && exit 0
 
-# --- stage 3: unbind / rebind / reload driver ------------------------------
-section "Stage 3: rebind driver"
+# --- stage 3: secondary-bus reset + unbind / rebind / reload ---------------
+section "Stage 3: PCIe bus reset and driver rebind"
 if [ -n "$(wifi_pci)" ]; then
   nmcli radio wifi off 2>/dev/null || true
   sleep 1
   for dev in $(wifi_pci); do
-    say "Removing $dev from the bus..."
+    say "Unbinding and resetting $dev..."
+    echo "$dev" > /sys/bus/pci/drivers/rtw89_8852be/unbind 2>/dev/null || true
+    # "bus" forces the secondary-bus reset (PERST# to the slot) instead of the
+    # D3hot power-state reset, which is exactly the transition this chip cannot
+    # complete. The endpoint is alone on its bus, so this resets only the card.
+    echo bus > "/sys/bus/pci/devices/$dev/reset_method" 2>/dev/null || true
+    echo 1 > "/sys/bus/pci/devices/$dev/reset" 2>/dev/null \
+      && say "Bus reset issued." \
+      || say "Bus reset not accepted; falling back to detach and rescan."
     echo 1 > "/sys/bus/pci/devices/$dev/remove" 2>/dev/null || true
   done
   sleep 2
@@ -226,7 +234,7 @@ if [ -n "$(wifi_pci)" ]; then
   block_d3cold
   nmcli radio wifi on 2>/dev/null || true
 else
-  say "No controller on the bus; skipping driver rebind."
+  say "No controller on the bus; skipping bus reset and driver rebind."
 fi
 
 # --- stage 4: NetworkManager ----------------------------------------------
@@ -280,11 +288,13 @@ if [ -z "$(wifi_pci)" ]; then
   printf '  4. Plug the charger back in and boot.\n'
   printf '  5. Run: wifi-rescue --status\n'
 else
-  printf '\nThe controller is present but did not associate. Try:\n\n'
-  printf '  sudo systemctl restart NetworkManager\n'
-  printf '  nmcli device wifi list\n'
-  printf '  nmcli device wifi connect "<SSID>" password "<PASSWORD>"\n\n'
-  printf 'If the kernel log still shows rtw89 firmware errors, do a cold boot\n'
-  printf '(full power-off + ~30s power drain) — that is the reliable recovery.\n'
+  printf '\nThe controller is present but did not associate.\n\n'
+  printf 'A PCIe bus reset was already attempted in stage 3. If the kernel log\n'
+  printf 'still shows "xtal si not ready" / "mac init fail", the chip has latched\n'
+  printf 'and needs a cold boot (full power-off + ~30s power drain).\n\n'
+  printf 'If this keeps happening, the card/firmware is the root cause: update the\n'
+  printf 'HP BIOS (currently F.10, 2024-05-30) and, if it recurs, replace the M.2\n'
+  printf '2230 RTL8852BE with an Intel AX210/AX200. A staged wifi-guard service\n'
+  printf 'will catch the hang and reset the card before it gets this far, once applied.\n'
 fi
 exit 1
