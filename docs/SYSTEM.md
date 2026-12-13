@@ -128,7 +128,7 @@ base.en instead of thrashing). `ai-mic test-live <wav>` replays a wav through th
 pipeline with no microphone.
 
 **system / recovery**
-`wifi-rescue` (RTL8852BE recovery) · `hostel-portal` · `hypr-config-reload` ·
+`hostel-portal` · `hypr-config-reload` ·
 `ipad-display` · `s10e` · `s10e-control` · `brave-origin` · `obsidian` · `opencode` ·
 `opencode-v1-wrapper` · `bb-type-watcher`
 
@@ -184,8 +184,10 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
   `d3cold_allowed=0` **and** `power/control=on` on the card and its port (D3hot
   was still allowed before). A `wifi-guard` service that watches the kernel log and
   forces a PCIe secondary-bus reset (`reset_method=bus`) on the first firmware-hang
-  signature is staged in `/tmp/configuration.nix`; it takes effect on the next
-  `nixos-rebuild` (user-owned, interactive sudo). ASPM is already off at the PCI core (FADT
+  signature runs as the `wifi-guard` service: it unloads the driver, forces the bus
+  reset, re-enumerates, and lets the driver reload firmware. Applied and verified
+  2026-12-14: card and parent both read `d3cold_allowed=0` / `power/control=on`, and
+  `wlo1` reconnected. The old `wifi-rescue` wrapper is archived; the guard replaces it. ASPM is already off at the PCI core (FADT
   reports it unsupported). Software cannot make an absent card reappear — cold
   power-off + ~30s power drain. If it recurs: update the HP BIOS (F.10 /
   2024-05-30 installed) or replace the M.2 2230 card with an Intel AX210/AX200.
@@ -222,7 +224,7 @@ all agents by standing rule.
 | A specific commit | `git -C ~/.config/home-manager checkout <tag>` then switch. Known-good tags: `fresh-working-2026-12-07` |
 | yore after an update | `git -C ~/dev/yore checkout fresh-working-2026-12-07`, then `systemctl --user restart yore-voice` |
 | A Waybar/component trial | trials live in the TTY2 session only (see ROADMAP); the live session is untouched until a trial passes |
-| Wi-Fi dead | `wifi-rescue`; if the card is absent from `lspci`, cold power-off + ~30s power drain |
+| Wi-Fi dead | `systemctl status wifi-guard`; the guard resets the card on a kernel-log hang signature. If the card is absent from `lspci`, cold power-off + ~30 s power drain |
 | Everything | fresh install from `~/.config/home-manager` (roadmap phase P5) |
 
 Before any risky change: commit, tag `last-good`, note `home-manager generations`,
