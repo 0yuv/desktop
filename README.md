@@ -18,10 +18,10 @@ modules/
   theme.nix       hyprland/waybar configs, cursor, wallpaper seeding
   bin.nix         ~/bin commands (symlinked from scripts/)
   services.nix    systemd user services (yore, notifications, power, ...)
-  bar.nix         the two waybar instances
+  bar.nix         the bottom waybar instance
   env.nix         PATH, session vars, bash
 dotfiles/         hypr, waybar, foot configs (with @HOME@ placeholders)
-shell/            quickshell panels: launcher, power, voice, notifications, mic, clip, rec
+shell/            quickshell panels: launcher, power, voice, notifications, mic, clip, rec, network, bluetooth
 scripts/          the ~/bin commands
 docs/             SYSTEM.md (what runs), ROADMAP.md (where this is going)
 ```
@@ -71,12 +71,16 @@ macOS drop `modules/services.nix` and `modules/bar.nix` and keep the rest.
 ## The shell
 
 - **Hyprland**, tiling, monochrome, fast fades. Config in `dotfiles/hypr/`.
-- **Waybar**, one bar: launcher, session, yore voice, mic, recording, awake (no idle timeout,
-  lid close keeps running), nightlight, notifications, network, battery, clock.
+- **Waybar**, one bar at the bottom: launcher, session, yore voice, mic, recording,
+  awake (no idle timeout, lid close keeps running), nightlight, notifications, network,
+  bluetooth, battery, volume, brightness, clock.
 - **foot** terminal, **quickshell** panels for every menu (launcher, power, voice,
-  notifications, microphone, clipboard, recording), invoked from keys or the bars.
-- **Sounds**: a synthesized interface pack (quiet blips) for workspaces, windows, and
-  the login; `Super+Alt+S` mutes it. Regenerate with `scripts/gen-sounds.py`.
+  notifications, microphone, clipboard, recording, network, bluetooth), rising from the
+  bar and invoked by keys or clicks.
+- **Sounds**: short synthesized clicks only, on bar actions and notifications; workspace
+  switches and new windows are silent. `Super+Alt+S` mutes it. Regenerate with
+  `scripts/gen-sounds.py`.
+- **Windows** slide-fade in and out; layers and workspaces cross-fade. No pop-in scaling.
 - **Services** (systemd user): the yore stack (observer, voice, speech, hands),
   notification listener, power saver, backup timer, interface sounds.
 
