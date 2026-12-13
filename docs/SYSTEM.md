@@ -99,6 +99,34 @@ Grouped by purpose. Run `command -v <name>` to confirm, `<name> --help` where of
 `notif-refresh-state` · `notif-listener` · `ai-mic` · `ai-mic-preview` ·
 `rec` · `yore-voice-preview`
 
+**STT (mic → text: `ai-mic`)**
+`ai-mic toggle | mode | enable | disable | always-on | kill | status` records the
+default source to `~/.cache/ai-mic.wav` (16 kHz mono) and transcribes the whole file on
+stop; the mode decides where the text goes (`stt` types it, `agent` hands it to yore,
+`computer-use` is a stub). Every whisper call is bounded by `timeout`.
+Models in `~/.local/share/ai-mic/models/`:
+
+| File | Role | Measured on this host (Ryzen 3 7320U, CPU, 4 threads) |
+|---|---|---|
+| `ggml-small.en.bin` (466 MB) | final pass, default | RTF 0.29–0.33, ~770 MB RSS, the accurate one ("Ryzen processor", "real-time factor") |
+| `ggml-base.en.bin` (148 MB) | fallback + live pass | RTF 0.10–0.12 final, ~1.6 s per 2.5 s chunk live, ~300 MB RSS |
+
+While recording, `ai-mic-live.sh` (shipped beside `ai-mic`) decodes ~2.5 s chunks with
+the fast model and rewrites `~/.cache/ai-mic-live.txt` (one update per chunk, ≈2.5 s,
+never faster than 2/s); near-silent chunks are skipped, the decoder is `nice`d and
+capped at 8 s per chunk, and a chunk window never exceeds 12 s. The voice panel and
+`yore-dash` show that text live; the file is emptied when recording starts or stops.
+Routing and the yore event log are untouched: only the final, full-file transcript is
+typed/sent/logged.
+
+Knobs live in `~/.config/ai-mic/stt.env` (or the same names as env vars):
+`AI_MIC_MODEL` (default `ggml-small.en.bin`), `AI_MIC_LIVE_MODEL`
+(`ggml-base.en.bin`), `AI_MIC_THREADS` (`4`; 8 is slower — SMT), `AI_MIC_LIVE`
+(`on`/`off`), `AI_MIC_LIVE_CHUNK` (`2.5`), `AI_MIC_LIVE_FILE`, and
+`AI_MIC_MIN_MEM_MB` (`900`: under that much free RAM the final pass falls back to
+base.en instead of thrashing). `ai-mic test-live <wav>` replays a wav through the live
+pipeline with no microphone.
+
 **system / recovery**
 `wifi-rescue` (RTL8852BE recovery) · `hostel-portal` · `hypr-config-reload` ·
 `ipad-display` · `s10e` · `s10e-control` · `brave-origin` · `obsidian` · `opencode` ·
@@ -143,15 +171,23 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 
 ## 5. Hardware quirks (host facts)
 
-- Wi-Fi: RTL8852BE — the card can enter PCIe D3hot/D3cold below the driver and vanish
-  from the bus. The root fix is applied in `/etc/nixos/configuration.nix`:
+- Wi-Fi: RTL8852BE (10ec:b85b) on root port `00:02.3` (ACPI `\_SB.PCI0.GPP2.WLAN`).
+  The failure is a firmware/ASIC latch, not only a power-state bug: during normal
+  operation the firmware stops consuming H2C (`failed to pre-release fwcmd`,
+  `FW does not process h2c registers`), the chip cannot re-initialise
+  (`xtal si not ready` offset=90, `mac init fail ret:-110`), and after the next
+  power cycle it is gone from `lspci` until the M.2 slot loses standby power.
+  Recurred 2026-12-09, 12-10, 12-11 and twice on 12-13, including with every
+  earlier mitigation active. Layers in `/etc/nixos/configuration.nix`:
   `pcie_port_pm=off`, `rtw89_core.disable_ps_mode=1`,
-  `rtw89_pci disable_aspm_l1/l1ss/clkreq`, plus a udev rule that forces
-  `d3cold_allowed=0` on the card (10ec:b85b) and its parent port at every enumeration.
-  Verified applied: `/run/current-system/kernel-params`, `modprobe.d/nixos.conf`,
-  `udev/rules.d/99-local.rules`. On 2026-12-13 the card was absent from `lspci` (a
-  dropout that predates the current boot), so a cold power cycle is needed to confirm
-  recovery. `wifi-rescue` stays only until that is proven.
+  `rtw89_pci disable_aspm_l1/l1ss/clkreq`, a udev rule forcing
+  `d3cold_allowed=0` **and** `power/control=on` on the card and its port (D3hot
+  was still allowed before), plus the `wifi-guard` service, which watches the
+  kernel log and forces a PCIe secondary-bus reset (`reset_method=bus`) on the
+  first firmware-hang signature. ASPM is already off at the PCI core (FADT
+  reports it unsupported). Software cannot make an absent card reappear — cold
+  power-off + ~30s power drain. If it recurs: update the HP BIOS (F.10 /
+  2024-05-30 installed) or replace the M.2 2230 card with an Intel AX210/AX200.
 - GPU: Radeon 610M (integrated). No discrete GPU; heavy blur/compositor effects cost
   real frames. Keep animations cheap.
 - Display scaling was matched across primary and any extended display on request.
@@ -165,6 +201,8 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
 | yore event log | `~/.local/share/yore/events.jsonl` |
 | yore voice state | `~/.local/share/yore/voice/` |
 | yore hands sessions | `~/.local/share/yore/hands/` |
+| STT models | `~/.local/share/ai-mic/models/` (`ggml-small.en.bin` final, `ggml-base.en.bin` fallback/live) |
+| last STT recording + live partials | `~/.cache/ai-mic.wav`, `~/.cache/ai-mic-live.txt` |
 | TTS model | `~/.local/share/kokoro/` |
 | OpenRouter key | `~/.config/yore/openrouter.key` (or `~/.config/hermes/env`) |
 | Hermes env | `~/.config/hermes/env` (chmod 600) |
@@ -183,7 +221,7 @@ all agents by standing rule.
 | A specific commit | `git -C ~/.config/home-manager checkout <tag>` then switch. Known-good tags: `fresh-working-2026-12-07` |
 | yore after an update | `git -C ~/dev/yore checkout fresh-working-2026-12-07`, then `systemctl --user restart yore-voice` |
 | A Waybar/component trial | trials live in the TTY2 session only (see ROADMAP); the live session is untouched until a trial passes |
-| Wi-Fi dead | `wifi-rescue` |
+| Wi-Fi dead | `wifi-rescue`; if the card is absent from `lspci`, cold power-off + ~30s power drain |
 | Everything | fresh install from `~/.config/home-manager` (roadmap phase P5) |
 
 Before any risky change: commit, tag `last-good`, note `home-manager generations`,

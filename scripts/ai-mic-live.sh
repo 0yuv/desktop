@@ -23,21 +23,27 @@ DECODE_TIMEOUT=${AI_MIC_LIVE_TIMEOUT:-8}
 PEAK_MIN=${AI_MIC_LIVE_PEAK:-0.005}   # fraction of full scale; below = silence
 TEXT_CAP=${AI_MIC_LIVE_CAP:-800}      # characters kept in the live line
 WORK=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/ai-mic-live.XXXXXX") || exit 0
+# Sweep temp dirs left behind by a previous session that was SIGKILLed (6h guard).
+find "${XDG_RUNTIME_DIR:-/tmp}" -maxdepth 1 -name 'ai-mic-live.*' -mmin +360 \
+  -exec rm -rf {} + 2>/dev/null
 DECPID=""
+SLEEPPID=""
 COMMIT=0
 TEXT=""
 LAST=""
 
 cleanup() {
   [ -n "$DECPID" ] && kill -TERM "$DECPID" 2>/dev/null
+  [ -n "$SLEEPPID" ] && kill -TERM "$SLEEPPID" 2>/dev/null
   rm -rf "$WORK"
   exit 0
 }
 trap cleanup TERM INT HUP
 
-# Pull one chunk out of the growing WAV: prints "<total> <new-commit> <dur> <peak> <ok>",
+# Pull one chunk out of the growing WAV: prints "<total> <chunk-start> <dur> <peak> <ok>",
 # where ok=1 when the chunk is long enough and loud enough to decode. Writes the
-# chunk as a self-contained WAV for whisper-cli.
+# chunk as a self-contained WAV for whisper-cli. `total` is the new commit point:
+# every tick decodes only audio that has not been decoded yet.
 read_chunk() {
   python3 - "$WAV" "$COMMIT" "$WORK/chunk.wav" "$WINDOW" "$PEAK_MIN" <<'PY'
 import struct, sys
@@ -52,17 +58,18 @@ except OSError:
 
 # Walk RIFF chunks. pw-record writes fmt + data up front with a zero data size
 # and patches the sizes on close, so the PCM body is readable mid-recording.
-i, rate, ch, samp, off = 12, 0, 1, 2, None
+i, rate, ch, bits, off = 12, 0, 1, 0, None
 while i + 8 <= len(data):
     cid, size = data[i:i + 4], struct.unpack("<I", data[i + 4:i + 8])[0]
     if cid == b"fmt " and i + 24 <= len(data):
-        _, ch, rate, _, _, samp = struct.unpack("<HHIIHH", data[i + 8:i + 24])
+        _, ch, rate, _, _, bits = struct.unpack("<HHIIHH", data[i + 8:i + 24])
     elif cid == b"data":
         off = i + 8
         break
     if size > len(data):
         break
     i += 8 + size + (size & 1)
+samp = bits // 8
 if off is None or not rate or samp not in (1, 2, 4):
     print(empty); sys.exit(0)
 
@@ -111,18 +118,28 @@ append_text() {
 }
 
 while :; do
-  sleep "$CHUNK"
+  # Sleep in the background so a TERM interrupts the wait at once and the trap
+  # (temp-dir removal) runs immediately instead of after the sleep finishes.
+  sleep "$CHUNK" &
+  SLEEPPID=$!
+  wait "$SLEEPPID" 2>/dev/null
+  SLEEPPID=""
   pid=$(cat "$RECPID_F" 2>/dev/null) || break
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || break
 
   info=$(read_chunk) || continue
   set -- $info
-  COMMIT=${2:-0}
+  COMMIT=${1:-0}                # decode only audio after the last commit
   ok=${5:-0}
   [ "$ok" = "1" ] || continue   # near-silent or too short: nothing to show, no decode
 
-  timeout "$DECODE_TIMEOUT" whisper-cli -m "$MODEL" -f "$WORK/chunk.wav" \
-    -nt -t "$THREADS" > "$WORK/out.txt" 2>/dev/null &
+  # The tail of what is already on screen becomes the decoder's prompt, so
+  # chunk boundaries keep their context ("the Ryzen" instead of "the rise").
+  prompt=""
+  [ -n "$TEXT" ] && prompt=${TEXT: -200}
+
+  nice -n 10 timeout "$DECODE_TIMEOUT" whisper-cli -m "$MODEL" -f "$WORK/chunk.wav" \
+    -nt -t "$THREADS" ${prompt:+--prompt "$prompt"} > "$WORK/out.txt" 2>/dev/null &
   DECPID=$!
   wait "$DECPID" 2>/dev/null
   DECPID=""
