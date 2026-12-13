@@ -37,7 +37,9 @@ in
       Type=Application
       Name=spaces
       Comment=A canvas of nodes
-      Exec=${home}/bin/spaces %f
+      Exec=spaces
+      StartupNotify=true
+      StartupWMClass=SPACE
       Icon=${home}/.local/share/icons/spaces.svg
       Terminal=false
       Categories=Utility;
