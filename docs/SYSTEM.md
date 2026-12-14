@@ -187,16 +187,19 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
   `rtw89_pci disable_aspm_l1/l1ss/clkreq`, a udev rule forcing
   `d3cold_allowed=0` **and** `power/control=on` on the card and its port (D3hot
   was still allowed before), plus `pcie_aspm=off` on the kernel command line. The
-  `wifi-guard` service watches the kernel log and, on a hang signature, recovers in
-  order: unbind, endpoint FLR/bus reset, secondary-bus reset on the parent root port
-  (`00:00:02.3/reset_subordinate`, PERST# to the slot), remove/rescan fallback,
-  **explicit driver bind**, then waits up to 30 s for reassociation. Live-tested
-  2026-12-14: the slot reset plus explicit bind reloaded firmware and returned `wlo1`
-  connected in ~1 s; `modprobe` alone does not reprobe an unbound device. The old
-  `wifi-rescue` wrapper is archived. If the link is latched dead (`Data Link Layer Link
-  Active not set`), no software reset retrains it — cold power-off + ~30 s drain or
-  USB tethering. Durable fixes: HP BIOS update (F.10 / 2024-05-30 installed) or replace
-  the M.2 2230 card with an Intel AX210/AX200.
+  `wifi-guard` service watches the kernel log and, on a hang signature, runs the full
+  recovery that was proven live on 2026-12-14: unbind, endpoint FLR/bus reset,
+  secondary-bus reset on the parent root port (`00:00:02.3/reset_subordinate`, PERST#
+  to the slot), **forced PCI remove + rescan**, `modprobe`, then an explicit
+  `rtw89_8852be/bind` if the driver did not attach, and a 30 s wait for reassociation.
+  Two live results shaped this: on a merely stuck link, slot reset + bind returned
+  `wlo1` in ~1 s; on a real firmware/DMA latch (`fw PC`, `txdma ch busy`, probe error
+  -110), slot reset + bind alone failed, while remove → 3 s → rescan → 6 s → bind
+  recovered it. `modprobe` alone never reprobes an unbound device. The old
+  `wifi-rescue` wrapper is archived. If even remove/rescan leaves the link dead
+  (`Data Link Layer Link Active not set`), cold power-off + ~30 s drain or USB
+  tethering is the fallback. Durable fixes: HP BIOS update (F.10 / 2024-05-30
+  installed) or replace the M.2 2230 card with an Intel AX210/AX200.
 - GPU: Radeon 610M (integrated). No discrete GPU; heavy blur/compositor effects cost
   real frames. Keep animations cheap.
 - Display scaling was matched across primary and any extended display on request.
