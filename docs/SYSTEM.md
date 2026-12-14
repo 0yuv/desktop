@@ -186,15 +186,17 @@ Full list: `grep "^bind" ~/.config/hypr/hyprland.conf`.
   `pcie_port_pm=off`, `rtw89_core.disable_ps_mode=1`,
   `rtw89_pci disable_aspm_l1/l1ss/clkreq`, a udev rule forcing
   `d3cold_allowed=0` **and** `power/control=on` on the card and its port (D3hot
-  was still allowed before). A `wifi-guard` service that watches the kernel log and
-  forces a PCIe secondary-bus reset (`reset_method=bus`) on the first firmware-hang
-  signature runs as the `wifi-guard` service: it unloads the driver, forces the bus
-  reset, re-enumerates, and lets the driver reload firmware. Applied and verified
-  2026-12-14: card and parent both read `d3cold_allowed=0` / `power/control=on`, and
-  `wlo1` reconnected. The old `wifi-rescue` wrapper is archived; the guard replaces it. ASPM is already off at the PCI core (FADT
-  reports it unsupported). Software cannot make an absent card reappear — cold
-  power-off + ~30s power drain. If it recurs: update the HP BIOS (F.10 /
-  2024-05-30 installed) or replace the M.2 2230 card with an Intel AX210/AX200.
+  was still allowed before), plus `pcie_aspm=off` on the kernel command line. The
+  `wifi-guard` service watches the kernel log and, on a hang signature, recovers in
+  order: unbind, endpoint FLR/bus reset, secondary-bus reset on the parent root port
+  (`00:00:02.3/reset_subordinate`, PERST# to the slot), remove/rescan fallback,
+  **explicit driver bind**, then waits up to 30 s for reassociation. Live-tested
+  2026-12-14: the slot reset plus explicit bind reloaded firmware and returned `wlo1`
+  connected in ~1 s; `modprobe` alone does not reprobe an unbound device. The old
+  `wifi-rescue` wrapper is archived. If the link is latched dead (`Data Link Layer Link
+  Active not set`), no software reset retrains it — cold power-off + ~30 s drain or
+  USB tethering. Durable fixes: HP BIOS update (F.10 / 2024-05-30 installed) or replace
+  the M.2 2230 card with an Intel AX210/AX200.
 - GPU: Radeon 610M (integrated). No discrete GPU; heavy blur/compositor effects cost
   real frames. Keep animations cheap.
 - Display scaling was matched across primary and any extended display on request.
