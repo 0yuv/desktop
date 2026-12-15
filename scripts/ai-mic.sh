@@ -140,6 +140,9 @@ stop_rec() {
 }
 
 start_rec() {
+  # Barge-in: pressing the mic while the agent is speaking cuts it off and
+  # resumes any ducked music before we record the next turn.
+  $HOME/bin/yore-voice stop >/dev/null 2>&1 || true
   stop_rec
   check_mic
   rm -f "$WAV"
@@ -208,14 +211,8 @@ route() {
   case "$mode" in
     stt) printf '%s' "$txt" | $HOME/.nix-profile/bin/wtype - ;;
     agent)
-      if [ "$($HOME/bin/yore-voice pending-count 2>/dev/null || echo 0)" -gt 0 ]; then
-        echo "ai-mic [voice]: $txt" >&2
-        $HOME/bin/yore-voice voice "$txt"
-      else
-        ans="$($HOME/bin/yore ask "$txt")"
-        echo "ai-mic [agent]: $txt -> $ans" >&2
-        printf '%s' "$ans" | $HOME/bin/yore-say
-      fi ;;
+      echo "ai-mic [voice]: $txt" >&2
+      $HOME/bin/yore-voice voice "$txt" || true ;;
     computer-use) echo "ai-mic [computer-use stub]: $txt" >&2 ;;
   esac
 }
